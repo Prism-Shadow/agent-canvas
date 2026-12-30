@@ -304,6 +304,11 @@ class Parser {
       this.next();
       if (token.type === "name" && (this.is(",") || this.is("}"))) {
         entries.push([key, { op: "name", name: key }]);
+      } else if (this.take("=")) {
+        // `{ values={list} }`: written as an attribute is.
+        this.expect("{");
+        entries.push([key, this.expression()]);
+        this.expect("}");
       } else {
         this.expect(":");
         entries.push([key, this.expression()]);
