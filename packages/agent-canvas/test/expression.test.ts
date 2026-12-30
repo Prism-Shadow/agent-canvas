@@ -21,6 +21,7 @@ describe("expressions", () => {
     ["b + ' ' + a", "text 2"],
     ["[a, [1], { x: a }]", [2, [1], { x: 2 }]],
     ["`${a * 2} of ${b}`", "4 of text"],
+    ["{ x={[a]}, y: 1 }", { x: [2], y: 1 }],
     ["round(1.005, 2)", 1.01],
     ["Math.round(2.5)", 3],
     ["min(list, 0) + max(1, 9) + abs(-1) + pow(2, 3)", 18],
