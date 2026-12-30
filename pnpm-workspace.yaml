@@ -1,6 +1,6 @@
 packages:
   - "packages/*"
   - "integrations/*"
-  - "examples/*"
+  - "examples"
 allowBuilds:
   esbuild: true
