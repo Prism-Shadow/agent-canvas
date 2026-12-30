@@ -61,7 +61,7 @@ export interface Resolved {
 }
 
 export function resolveTree(tree: Tree, changed: Values, report: Report = () => {}): Resolved {
-  return new Resolver(tree.nodes, changed, report).all();
+  return new Resolver(tree, changed, report).all();
 }
 
 /** Where a name gets its value: the control it belongs to, or the expression of a State. */
@@ -80,17 +80,17 @@ class Resolver {
   private readonly evaluator = new Evaluator((name) => this.lookup(name));
 
   constructor(
-    private readonly root: readonly Item[],
+    private readonly tree: Tree,
     private readonly changed: Values,
     private readonly report: Report,
   ) {
-    this.declare(root, false);
+    this.declare(tree.nodes, false);
   }
 
   all(): Resolved {
     let settled: number | undefined;
     const nodes: Node[] = [];
-    for (const item of this.root) {
+    for (const item of this.tree.nodes) {
       this.waits = false;
       const before = nodes.length;
       this.add(nodes, item);
@@ -188,11 +188,19 @@ class Resolver {
       if (text.trim() !== "") nodes.push({ type: "markdown", id, open: item.open, text });
       return;
     }
+    const before = this.waits;
+    this.waits = false;
+    this.addBlock(nodes, item);
+    this.waits ||= before;
+  }
+
+  private addBlock(nodes: Node[], item: Block): void {
+    const { id } = item;
     const read = new AttributeValues(item, this.evaluator, this.report);
     read.reportUnknown();
-    // A condition that cannot be worked out hides nothing.
-    const show = read.value("show") ?? true;
-    if (show === false || show === "false" || show === 0 || show === "") return;
+    // A condition that cannot be worked out hides nothing, unless what it needs may still come.
+    const show = read.value("show");
+    if (this.waits ? this.tree.streaming : show !== undefined && !read.flag("show")) return;
     if (item.name === "State") return;
     if (item.name === "Step") {
       // Steps that stand on their own are gathered in one list.
@@ -210,7 +218,9 @@ class Resolver {
     }
     const node = this.block(item, read);
     if (node !== null) nodes.push(node);
-    else this.asText(nodes, item, read);
+    else if (this.waits && this.tree.streaming) {
+      nodes.push({ type: "pending", id, open: true, block: item.name });
+    } else this.asText(nodes, item, read);
   }
 
   private inText(text: Text, expression: Expression): string {
@@ -310,7 +320,10 @@ class Resolver {
     const base = { type: "stat", id, open, label, ...read.text("note") } as const;
     if (number === null || !isFigure || typeof written === "boolean") {
       const text = toText(written).trim();
-      const { unit } = read.figure([]);
+      const { unit, format } = read.figure([]);
+      if (format !== undefined && text !== "" && number === null) {
+        read.say("`format` does nothing for text; write the unit into it", "warning");
+      }
       return { ...base, value: text === "" ? UNKNOWN : withUnit(text, unit) };
     }
     return {
@@ -381,6 +394,7 @@ class Resolver {
       else node = this.choice(block, base, read);
       this.controls.set(block, node);
     }
+    this.waits ||= this.known.get(nameOf(block))?.waits ?? false;
     return node;
   }
 

@@ -106,6 +106,13 @@ describe("the plain-text form", () => {
     },
   );
 
+  it("leaves out a block whose tag is cut off by the end of the text", () => {
+    const text = 'Three nights.\n\n<Stat label="Total" value={540} format="usd" />';
+    for (let end = 16; end < text.length; end++) {
+      expect(toText(text.slice(0, end))).toBe("Three nights.");
+    }
+  });
+
   it("prints prose at once and a block when it is complete", () => {
     const stream = createTextStream();
     expect(stream.push("Hello wor")).toBe("Hello wor");
@@ -188,6 +195,10 @@ describe("check", () => {
         "10 warning Callout: \`tone\` is one of info, success, warning, danger",
       ]
     `);
+  });
+
+  it("warns of a blank line inside a tag", () => {
+    expect(check('<Stat label="A"\n\n value={1} />')).toMatchObject([{ level: "warning" }]);
   });
 
   it("says that a block in the middle of a line is not drawn", () => {

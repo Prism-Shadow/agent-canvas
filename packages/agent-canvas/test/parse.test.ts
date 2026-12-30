@@ -56,6 +56,20 @@ describe("a reply that is still arriving", () => {
     expect(draw(`Sum:\n\n${tag}`, {}, true).at(-1)).toMatchObject({ type: "stat", open: false });
   });
 
+  it("holds the place of a block that needs a name declared further down", () => {
+    const chart = "<Chart x={range(1, 3)} series={[map(range(1, 3), x => x * n)]} />";
+    const callout = "<Callout show={n > 5}>Much</Callout>";
+    const text = `${chart}\n${callout}\n<Stat label="A" value={n} />\n<Slider name="n" value={3} />`;
+    const before = text.slice(0, -12);
+    expect(draw(before, {}, true)).toMatchObject([
+      { type: "pending", block: "Chart", id: "0" },
+      { type: "stat", value: "—" },
+      { type: "pending", block: "Slider" },
+    ]);
+    expect(draw(text, {}, true).map(({ type }) => type)).toEqual(["chart", "stat", "slider"]);
+    expect(draw(before)[0]).toMatchObject({ type: "callout" });
+  });
+
   it("shows prose at once and marks what is still open", () => {
     expect(draw('<Card title="A">\nSome te', {}, true)).toMatchObject([
       { type: "card", open: true, children: [{ type: "markdown", text: "Some te", open: true }] },
@@ -117,6 +131,12 @@ describe("a mistake costs only its own place", () => {
       { type: "chart", x: ["a", "b"], series: [{ values: [1, 2] }] },
       { text: "After" },
     ]);
+  });
+
+  it("ends a brace that nothing closes with its line", () => {
+    expect(draw('<Card title={"A" + [>\nInside</Card>\n\nAfter').at(-1)).toMatchObject({
+      text: "After",
+    });
   });
 
   it("closes a block with its parent, or at the end", () => {

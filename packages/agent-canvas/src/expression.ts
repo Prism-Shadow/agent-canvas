@@ -17,6 +17,8 @@ export type Expression =
   | { op: "binary"; sign: Binary; left: Expression; right: Expression }
   | { op: "if"; test: Expression; yes: Expression; no: Expression }
   | { op: "call"; name: string; args: readonly Expression[] }
+  /** `"about {days} days"`: quoted text with expressions in it. */
+  | { op: "text"; parts: readonly (string | { written: string; value: Expression })[] }
   /** `map(list, (item, index) => body)` */
   | { op: "map"; list: Expression; params: readonly string[]; body: Expression };
 
@@ -39,6 +41,7 @@ const QUOTES: ReadonlyMap<string, string> = new Map([
   ["'", "'"],
   ["“", "”"],
   ["‘", "’"],
+  ["`", "`"],
 ]);
 
 /** What closes the quote that `char` opens, or undefined when it opens none. */
@@ -72,6 +75,7 @@ const PARAMETERS =
 
 type Token =
   | { type: "value"; value: string | number; at: number }
+  | { type: "template"; value: Expression; at: number }
   | { type: "name"; value: string; at: number }
   | { type: "sign"; value: string; at: number }
   | { type: "end"; at: number };
@@ -86,6 +90,24 @@ export function parseExpression(text: string): { value: Expression } | { error: 
     if (error instanceof Unreadable) return { error: error.message };
     throw error;
   }
+}
+
+/** A quoted text; what stands in braces in it is worked out, as it is in the text of a block. */
+export function quotedText(text: string): Expression {
+  const parts: (string | { written: string; value: Expression })[] = [];
+  let from = 0;
+  for (let open = text.indexOf("{"); open >= 0; open = text.indexOf("{", open + 1)) {
+    const end = braceEnd(text, open);
+    if (end === null || end.broken) break;
+    const read = parseExpression(text.slice(open + 1, end.at));
+    if (!("value" in read) || read.value.op === "value") continue;
+    const written = text.slice(open, end.at + 1);
+    parts.push(text.slice(from, open), { written, value: read.value });
+    from = end.at + 1;
+    open = end.at;
+  }
+  if (parts.length === 0) return { op: "value", value: text };
+  return { op: "text", parts: [...parts, text.slice(from)] };
 }
 
 class Parser {
@@ -119,6 +141,9 @@ class Parser {
     const { at } = this;
     const char = this.text[at];
     if (char === undefined) return { type: "end", at };
+    if (char === "`") {
+      return { type: "template", value: quotedText(this.quoted().replaceAll("${", "{")), at };
+    }
     if (closingQuote(char) !== undefined) return { type: "value", value: this.quoted(), at };
     const number = this.match(NUMBER);
     if (number !== null) {
@@ -229,6 +254,10 @@ class Parser {
       this.next();
       return { op: "value", value: token.value };
     }
+    if (token.type === "template") {
+      this.next();
+      return token.value;
+    }
     if (token.type === "name") return this.name(token.value);
     if (this.take("(")) {
       const inner = this.expression();
@@ -333,7 +362,6 @@ const MEMBER = "a part of a value cannot be read; give each value a name of its 
 const HINTS: ReadonlyMap<string, string> = new Map([
   ["=", "nothing can be assigned; compare with `==`"],
   ["=>", "a function can only be written in `map(list, x => …)`"],
-  ["`", 'text goes in quotes; join it with +, as in "Day " + n'],
   ["**", "write pow(a, b)"],
   ["??", "write `a == null ? b : a`"],
   [".", MEMBER],
