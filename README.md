@@ -34,4 +34,4 @@ The language comes first; the other folders arrive with their own pull requests.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [Apache-2.0](LICENSE).
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md). Licensed under [Apache-2.0](LICENSE).

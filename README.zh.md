@@ -34,4 +34,4 @@
 
 ## 参与贡献
 
-见 [CONTRIBUTING.md](CONTRIBUTING.md)。以 [Apache-2.0](LICENSE) 许可发布。
+见 [CONTRIBUTING.md](.github/CONTRIBUTING.zh.md)。以 [Apache-2.0](LICENSE) 许可发布。
