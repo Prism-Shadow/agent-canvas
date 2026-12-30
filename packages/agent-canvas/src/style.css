@@ -1,6 +1,9 @@
 /*
  * The look of AgentCanvas. A host changes it by setting the variables below on `.agent-canvas` or
  * on any element around it. Their defaults stand in `:where`, so a host's own rule always wins.
+ *
+ * Many pages reset the browser's own styles, so nothing here counts on them: what a list, a link, an
+ * icon or a checkbox needs is declared.
  */
 :where(.agent-canvas) {
   --_font: var(--ac-font, inherit);
@@ -139,6 +142,7 @@
   gap: 12px;
 }
 .ac-icon {
+  display: inline-block;
   width: 1em;
   height: 1em;
   flex: none;
@@ -429,6 +433,7 @@
   width: 100%;
   min-width: 0;
   height: 36px;
+  padding: 0 2px;
   border: 0;
   background: none;
   outline: none;
@@ -495,7 +500,10 @@
   background: none;
 }
 .ac-list > .ac-option > input {
+  width: 13px;
+  height: 13px;
   flex: none;
+  appearance: auto;
   accent-color: var(--_accent);
   translate: 0 1px;
 }
@@ -812,12 +820,25 @@
 }
 .ac-prose :is(ul, ol) {
   padding-left: 1.5em;
+  list-style: disc;
+}
+.ac-prose ol {
+  list-style: decimal;
+}
+.ac-prose ul ul {
+  list-style: circle;
 }
 .ac-prose li + li {
   margin-top: 0.25em;
 }
 .ac-prose li > :is(ul, ol, p) {
   margin: 0.25em 0 0;
+}
+.ac-prose blockquote > * {
+  margin: 0;
+}
+.ac-prose blockquote > * + * {
+  margin-top: 0.8em;
 }
 .ac-prose li > p:first-child {
   margin: 0;
@@ -827,10 +848,13 @@
   list-style: none;
 }
 .ac-prose li[data-task] > input {
+  display: inline-block;
+  appearance: auto;
   margin-right: 0.5em;
 }
 .ac-prose a {
   color: var(--_accent);
+  text-decoration: underline;
   text-underline-offset: 2px;
 }
 .ac-prose :is(code, pre) {
@@ -858,6 +882,9 @@
   padding-left: 1em;
   color: var(--_muted);
   font-style: italic;
+}
+.ac-prose strong {
+  font-weight: 600;
 }
 .ac-prose hr {
   height: 1px;

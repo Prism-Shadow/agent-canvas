@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { ComponentType, MouseEvent, ReactElement } from "react";
 import { parse, resolve } from "../index.js";
+import { langOf } from "../script.js";
 import type { Value, Values } from "../types.js";
 import { Blocks } from "./blocks.js";
 import { HostContext } from "./host.js";
@@ -25,7 +26,10 @@ export interface AgentCanvasProps {
   onSay?: (text: string) => void;
   /** Opens a link. Default: a new tab. */
   onLink?: (href: string) => void;
-  /** BCP 47. The few words of our own exist in English and Chinese. Default "en". */
+  /**
+   * BCP 47, for figures and the few words of our own, which exist in English and Chinese. Default:
+   * the language the reply is written in.
+   */
   lang?: string;
   /** Default "auto": the `color-scheme` of the page around it. */
   theme?: "light" | "dark" | "auto";
@@ -43,7 +47,7 @@ export function AgentCanvas({
   active = true,
   onSay,
   onLink,
-  lang = "en",
+  lang: given,
   theme = "auto",
   store,
   markdown = Markdown,
@@ -51,6 +55,9 @@ export function AgentCanvas({
   const [changed, setChanged] = useState<Values>(() => store?.load() ?? NOTHING);
   const doc = useMemo(() => parse(text, { streaming }), [text, streaming]);
   const { nodes } = useMemo(() => resolve(doc, changed), [doc, changed]);
+
+  const told = useMemo(() => langOf(nodes), [nodes]);
+  const lang = given ?? told;
 
   const latest = useRef(changed);
   const change = useCallback(
@@ -81,7 +88,8 @@ export function AgentCanvas({
       <div
         className="agent-canvas"
         data-theme={theme === "auto" ? undefined : theme}
-        lang={lang}
+        // One that is neither English nor Chinese is told as English: then nothing is claimed.
+        lang={given ?? (told === "zh" ? told : undefined)}
         aria-busy={streaming || undefined}
         onClick={openLink}
       >

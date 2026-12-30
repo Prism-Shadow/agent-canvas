@@ -42,7 +42,7 @@
 import { AgentCanvas } from "@prismshadow/agent-canvas/react";
 import "@prismshadow/agent-canvas/style.css";
 
-<AgentCanvas text={reply} streaming={streaming} onSay={setDraft} lang="zh" />;
+<AgentCanvas text={reply} streaming={streaming} onSay={setDraft} />;
 ```
 
 读者在表单或问题里给出的回答会传给 `onSay`。你可以放进输入框，也可以直接发送。不传它时，问题不能作答，数字、图表和计算器照常可用。
@@ -71,10 +71,10 @@ const reply = `三晚在预算之内。
 </Card>`;
 
 // 用于终端、聊天渠道、复制或朗读。
-console.log(toText(reply, { lang: "zh" }));
+console.log(toText(reply));
 
 // 回复边到达边输出，结果相同。
-const text = createTextStream({ lang: "zh" });
+const text = createTextStream();
 for (const delta of reply.match(/.{1,8}/gs)) process.stdout.write(text.push(delta));
 process.stdout.write(text.end());
 

@@ -98,10 +98,10 @@ describe("the plain-text form", () => {
     (name) => {
       const text = reply(name);
       for (const size of [1, 7, 40]) {
-        const stream = createTextStream({ lang: "zh" });
+        const stream = createTextStream();
         let out = "";
         for (let i = 0; i < text.length; i += size) out += stream.push(text.slice(i, i + size));
-        expect(out + stream.end()).toBe(toText(text, { lang: "zh" }));
+        expect(out + stream.end()).toBe(toText(text));
       }
     },
   );
@@ -134,6 +134,23 @@ describe("the plain-text form", () => {
     const stream = createTextStream();
     expect(stream.push(text.slice(0, 40))).toBe("");
     expect(stream.push(text.slice(40)) + stream.end()).toBe("- **A**: 4\n\nText\n\nEnd");
+  });
+});
+
+describe("its language", () => {
+  it("is the one of the reply", () => {
+    expect(toText('Your share.\n\n<Slider label="Tip" name="t" max={30} value={18} />')).toBe(
+      "Your share.\n\n- **Tip**: 18 (0–30)",
+    );
+    expect(toText('每人应付。\n\n<Slider label="小费" name="t" max={30} value={18} />')).toBe(
+      "每人应付。\n\n- **小费**：18（0–30）",
+    );
+  });
+
+  it("is not Chinese for a few names in it, nor English for a few terms", () => {
+    const stat = '<Stat label="A" value={2} from={1} />';
+    expect(toText(`Try 北京 and 上海 on your next trip.\n\n${stat}`)).toContain("was 1");
+    expect(toText(`房贷按 LPR 定价，每年调整一次。\n\n${stat}`)).toContain("之前 1");
   });
 });
 

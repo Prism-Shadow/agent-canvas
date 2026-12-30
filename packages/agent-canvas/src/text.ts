@@ -3,6 +3,7 @@ import { formatFigure, UNKNOWN } from "./figure.js";
 import { toText as textOf } from "./evaluate.js";
 import { parse, type Tree } from "./parse.js";
 import { resolveTree } from "./resolve.js";
+import { langOf, Script } from "./script.js";
 import type {
   ChartNode,
   ChoiceNode,
@@ -86,11 +87,11 @@ function textUpTo(tree: Tree, options: TextOptions, complete: boolean): string {
     const open = nodes.findIndex((node) => node.open && node.type !== "markdown");
     end = Math.min(settled, open < 0 ? nodes.length : open);
   }
-  return new Writer(options.lang ?? "en").blocks(nodes.slice(0, end), false).trim();
+  return new Writer(options.lang).reply(nodes.slice(0, end)).trim();
 }
 
 /** What the reader says by sending a form: one line for each answer; "" while there is none. */
-export function formAnswer(form: FormNode, lang = "en"): string {
+export function formAnswer(form: FormNode, lang: string = langOf(form)): string {
   const words = wordsFor(lang);
   const lines: string[] = [];
   const visit = (nodes: readonly Node[]): void => {
@@ -139,17 +140,29 @@ const paragraphs = (...parts: readonly string[]): string =>
   parts.filter((part) => part !== "").join("\n\n");
 
 class Writer {
-  private readonly words: (typeof WORDS)["en" | "zh"];
+  private lang = "en";
+  private words: (typeof WORDS)["en" | "zh"] = WORDS.en;
 
-  constructor(private readonly lang: string) {
-    this.words = wordsFor(lang);
+  constructor(private readonly given: string | undefined) {}
+
+  /**
+   * Each block is written in the language of the reply up to there. What was printed of a reply that
+   * still arrives thus never changes.
+   */
+  reply(nodes: readonly Node[]): string {
+    const script = new Script();
+    return this.blocks(nodes, false, (node) => {
+      this.lang = this.given ?? script.read(node).lang;
+      this.words = wordsFor(this.lang);
+    });
   }
 
   /** Blocks with a blank line between them; list items that follow each other are one list. */
-  blocks(nodes: readonly Node[], inForm: boolean): string {
+  private blocks(nodes: readonly Node[], inForm: boolean, before?: (node: Node) => void): string {
     let out = "";
     let wasItem = false;
     for (const node of nodes) {
+      before?.(node);
       const text = this.block(node, inForm);
       if (text.trim() === "") continue;
       const isItem = node.type !== "markdown" && /^- [^\n]*$/.test(text);
