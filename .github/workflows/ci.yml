@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # This repository has SHA-256 object names, which checkout reads from 6.0.3 on.
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      # What npm would publish, installed into an empty project outside the workspace.
+      - run: pnpm check:package
+      # The oldest Node the package says it supports. pnpm itself needs a newer one.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - name: Test on Node 20
+        working-directory: packages/agent-canvas
+        run: node node_modules/vitest/vitest.mjs run --passWithNoTests

@@ -1,0 +1,39 @@
+name: "Bug report / 缺陷报告"
+description: "AgentCanvas reads or draws a reply wrongly. / AgentCanvas 读错或画错了一段回复。"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A reply that runs a script, brings its own HTML or loads something from the network is a security problem: please [report it privately](https://github.com/Prism-Shadow/agent-canvas/security/advisories/new), not here.
+        如果一段回复能执行脚本、插入自己的 HTML 或访问网络，这属于安全问题：请[私下报告](https://github.com/Prism-Shadow/agent-canvas/security/advisories/new)，不要发在这里。
+
+  - type: textarea
+    id: reply
+    attributes:
+      label: The reply / 回复原文
+      description: |
+        The shortest text that shows the problem, as the model wrote it. Leave out anything private.
+        能重现问题的最短文本，保持模型写出的原样，并去掉私人内容。
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what you expected / 实际结果与期望结果
+      description: |
+        A screenshot helps. Say whether it happens while the reply streams, at its end, or both.
+        最好附截图，并说明问题出现在流式输出过程中、结束后，还是两者都有。
+    validations:
+      required: true
+
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions / 版本
+      placeholder: |
+        @prismshadow/agent-canvas 0.1.0, React 19, Chrome 140
+    validations:
+      required: true

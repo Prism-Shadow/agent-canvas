@@ -1,0 +1,23 @@
+name: "Feature request / 功能建议"
+description: "Propose something AgentCanvas should be able to do. / 提议 AgentCanvas 应当具备的能力。"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem / 问题
+      description: |
+        What you wanted to show or ask, and what stood in the way. A real question and the answer it should have had say more than the name of a block.
+        你想展示或询问什么，卡在哪里。一个真实的提问和它应有的回答，比一个组件名更有用。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you propose / 建议
+      description: |
+        If it is a new block: why Markdown or one of the present blocks does not do.
+        如果是新组件：为什么 Markdown 或现有组件不够用。
+    validations:
+      required: true
