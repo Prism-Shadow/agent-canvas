@@ -9,7 +9,5 @@ const name = new URLSearchParams(location.search).get("reply") ?? "signups";
 const recording = await replies[`./replies/${name}.json`]();
 document.querySelector("#question").textContent = recording.question;
 
-const canvas = mount(document.querySelector("#reply"), {
-  lang: name.endsWith("-zh") ? "zh" : "en",
-});
+const canvas = mount(document.querySelector("#reply"));
 void play(recording, canvas.update);

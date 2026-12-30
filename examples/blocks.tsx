@@ -17,6 +17,7 @@ const states: State[] = source
   .slice(1)
   .map((part) => ({ title: part.split("\n")[0]!, text: part.slice(part.indexOf("\n")).trim() }));
 
+const lang = query.get("lang");
 createRoot(document.querySelector("#app")!).render(
   states.map(({ title, text }) => (
     <section key={title} className={/narrow/.test(title) ? "state narrow" : "state"} id={title}>
@@ -26,7 +27,7 @@ createRoot(document.querySelector("#app")!).render(
         streaming={/arriving/.test(title)}
         active={!/answered/.test(title)}
         onSay={(said) => console.log(said)}
-        lang={query.get("lang") ?? "en"}
+        {...(lang !== null && { lang })}
       />
     </section>
   )),

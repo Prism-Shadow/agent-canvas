@@ -177,5 +177,6 @@ export type Node =
 
 export interface TextOptions {
   /** BCP 47. The few words of our own exist in English and Chinese. Default "en". */
+  /** BCP 47. Default: the language the reply is written in. */
   lang?: string;
 }

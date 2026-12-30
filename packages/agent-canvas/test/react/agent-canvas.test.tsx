@@ -9,6 +9,7 @@
  * - No tag is ever visible, whatever part of the reply has arrived.
  * - Figures side by side appear together, so none moves when the next one arrives.
  * - A slider keeps a value between two of its steps until the reader moves it.
+ * - Its own words and figures are in the language of the reply.
  * - A currency sign stands before a field, as it does before a figure.
  * - A link goes to the host when it wants it.
  * - A chart is read with the arrow keys and opens into a table.
@@ -150,6 +151,16 @@ it("shows a value between two steps as it is, and moves in steps", () => {
   enter(slider, "78");
   expect(slider.value).toBe("80");
   expect(find("output").textContent).toBe("80");
+});
+
+it("speaks the language of the reply, unless it is told another", () => {
+  const text = `三家门店里，南门涨得最快。\n\n<Stat label="南门" value={15.4} from={13.2} unit="万" />`;
+  draw({ text });
+  expect(find(".ac-stat").textContent).toContain("之前 13.2 万");
+  draw({ text, lang: "en" });
+  expect(find(".ac-stat").textContent).toContain("from 13.2 万");
+  draw({ text: `<Stat label="South" value={15.4} from={13.2} />` });
+  expect(find(".ac-stat").textContent).toContain("from 13.2");
 });
 
 it("puts a currency sign before the field", () => {
