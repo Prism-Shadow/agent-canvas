@@ -91,7 +91,7 @@ console.log(check(reply));
 | `integrations/`         | 面向各个 harness 的现成插件                              |
 | `examples/`             | 播放录制回复的示例页，不需要模型和密钥                   |
 
-语言部分最先完成，其余目录随各自的 PR 加入。
+`integrations/` 随它自己的 PR 加入。
 
 ## 参与贡献
 
