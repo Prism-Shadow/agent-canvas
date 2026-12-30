@@ -12,7 +12,7 @@
   "homepage": "https://github.com/Prism-Shadow/agent-canvas#readme",
   "bugs": "https://github.com/Prism-Shadow/agent-canvas/issues",
   "engines": {
-    "node": ">=22"
+    "node": ">=20"
   },
   "sideEffects": false,
   "exports": {
@@ -30,7 +30,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@types/node": "^20.0.0",
+    "vitest": "^4.1.12"
   },
   "publishConfig": {
     "access": "public"

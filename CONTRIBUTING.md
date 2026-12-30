@@ -1,6 +1,6 @@
 # Contributing
 
-You need Node 22 or later and pnpm (`corepack enable` gives you the right version).
+You need Node 22 or later to work on it, and pnpm (`corepack enable` gives you the right version). The package itself runs on Node 20 and in browsers.
 
 ```sh
 pnpm install

@@ -16,9 +16,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      # This repository has SHA-256 object names, which checkout reads from 6.0.3 on.
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -30,17 +31,10 @@ jobs:
       - run: pnpm test
       # What npm would publish, installed into an empty project outside the workspace.
       - run: pnpm check:package
-
-  # The oldest Node the package says it supports.
-  node-22:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v5
+      # The oldest Node the package says it supports. pnpm itself needs a newer one.
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm test
+          node-version: 20
+      - name: Test on Node 20
+        working-directory: packages/agent-canvas
+        run: node node_modules/vitest/vitest.mjs run --passWithNoTests
