@@ -22,6 +22,36 @@
 
 回复只是数据：不运行脚本，不带自己的 HTML，也不从网络加载任何内容。
 
+## 使用
+
+渲染器还在路上。没有它也能用的部分：
+
+```ts
+import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
+
+const reply = `三晚在预算之内。
+
+<Card title="京都酒店">
+  <Slider label="晚数" name="nights" min={1} max={10} value={3} />
+  <Stat label="总价" value={nights * 1200} format="cny" />
+</Card>`;
+
+// 用于终端、聊天渠道、复制或朗读。
+console.log(toText(reply, { lang: "zh" }));
+
+// 回复边到达边输出，结果相同。
+const text = createTextStream({ lang: "zh" });
+for (const delta of reply.match(/.{1,8}/gs)) process.stdout.write(text.push(delta));
+process.stdout.write(text.end());
+
+// 需要修正之处及其行号；没有问题时为空。
+console.log(check(reply));
+```
+
+`parse` 和 `resolve` 给出每个组件算好的值，供你自己的渲染器使用。在命令行中，`agent-canvas check <文件>` 与 `check` 作用相同。
+
+**教会模型这门语言**：把 `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` 放到你的 Agent 读取 Skill 的位置，或把其中 `SKILL.md` 的正文放进系统提示词。
+
 ## 仓库结构
 
 | 目录                    | 内容                                                     |

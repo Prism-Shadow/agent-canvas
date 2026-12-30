@@ -3,10 +3,11 @@ import { isTrue, toNumber, toText, type Evaluator } from "./evaluate.js";
 import { parseExpression } from "./expression.js";
 import { isFormat } from "./figure.js";
 import { ATTRIBUTES, closest } from "./language.js";
-import type { Block } from "./parse.js";
+import type { Block, Text } from "./parse.js";
 import type { Figure, Issue, Value } from "./types.js";
 
-export type Report = (block: Block, message: string, level?: Issue["level"]) => void;
+/** Takes what is wrong with a block, or with a text in one. */
+export type Report = (at: Block | Text, message: string, level?: Issue["level"]) => void;
 
 export class AttributeValues {
   private readonly read = new Map<string, Value | undefined>();
