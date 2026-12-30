@@ -7,6 +7,7 @@
  *   action, and only while the reply can be answered and is complete.
  * - What the reader entered survives a reload through the host's store and later text.
  * - No tag is ever visible, whatever part of the reply has arrived.
+ * - Figures side by side appear together, so none moves when the next one arrives.
  * - A link goes to the host when it wants it.
  * - A chart is read with the arrow keys and opens into a table.
  */
@@ -129,6 +130,15 @@ it("shows no part of a tag at any length of the reply", () => {
     draw({ text: text.slice(0, end), streaming: true });
     expect(page.textContent).not.toMatch(/<|\/>|label=|title=/);
   }
+});
+
+it("shows figures side by side once all of them are there", () => {
+  const row = `<Row>\n<Stat label="Paid in" value={120} />\n<Stat label="Interest" value={63} />\n`;
+  draw({ text: row, streaming: true });
+  expect(page.textContent).toBe("");
+  expect(find(".ac-held")).not.toBeNull();
+  draw({ text: `${row}</Row>`, streaming: true });
+  expect(page.querySelectorAll(".ac-stat")).toHaveLength(2);
 });
 
 it("hands a link to a host that wants it", () => {
