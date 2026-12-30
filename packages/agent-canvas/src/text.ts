@@ -98,7 +98,9 @@ export function formAnswer(form: FormNode, lang = "en"): string {
       if (isControl(node)) {
         const answer = answerOf(node, lang);
         const label = oneLine(node.label ?? "").replace(/[:：]\s*$/, "");
-        if (answer !== "") lines.push(label === "" ? answer : `${label}${words.colon}${answer}`);
+        // A question ends in its own mark.
+        const colon = label.endsWith("?") ? " " : label.endsWith("？") ? "" : words.colon;
+        if (answer !== "") lines.push(label === "" ? answer : `${label}${colon}${answer}`);
       } else if (node.type === "steps") node.children.forEach((step) => visit(step.children));
       else if ("children" in node) visit(node.children);
     }

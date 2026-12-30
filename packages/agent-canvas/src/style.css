@@ -431,6 +431,16 @@
   background: none;
   outline: none;
 }
+.ac-box > select {
+  appearance: none;
+  padding: 0 24px 0 2px;
+}
+.ac-box > select + .ac-icon {
+  flex: none;
+  margin-inline-start: -32px;
+  pointer-events: none;
+  rotate: 90deg;
+}
 .ac-box option {
   background: var(--_surface);
 }

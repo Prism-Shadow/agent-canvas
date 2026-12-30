@@ -19,6 +19,8 @@ function App() {
     });
   }, []);
 
+  useEffect(() => scrollTo(0, document.body.scrollHeight), [answer]);
+
   return (
     <>
       <p className="said">{reply.question}</p>

@@ -202,7 +202,7 @@ function Plot({
             </div>
           ))
         )}
-        {at !== null && (
+        {at !== null && !capped && (
           <div
             className="ac-tip"
             aria-hidden="true"

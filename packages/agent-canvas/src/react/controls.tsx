@@ -9,6 +9,7 @@ import type { ReactElement, ReactNode } from "react";
 import { formAnswer, formatFigure } from "../index.js";
 import type { ChoiceNode, FormNode, InputNode, Option, SliderNode } from "../types.js";
 import { useHost } from "./host.js";
+import { ChevronIcon } from "./icons.js";
 import { Sheet } from "./sheet.js";
 
 const InForm = createContext(false);
@@ -24,6 +25,10 @@ export function Slider({ node }: { node: SliderNode }): ReactElement {
   const id = useId();
   const { name, label, min, max, step, value } = node;
   const shown = formatFigure(value, node, lang);
+  // The model may name a value between two steps. The browser would show the nearest step instead, so
+  // the steps begin with the first move.
+  const place = (value - min) / step;
+  const between = Math.abs(place - Math.round(place)) > 1e-6;
   const filled = max > min ? ((value - min) / (max - min)) * 100 : 0;
   return (
     <div className="ac-field">
@@ -38,11 +43,14 @@ export function Slider({ node }: { node: SliderNode }): ReactElement {
         style={{ "--_filled": `${filled}%` } as React.CSSProperties}
         min={min}
         max={max}
-        step={step}
+        step={between ? "any" : step}
         value={value}
         aria-valuetext={shown}
         disabled={useClosed()}
-        onChange={(event) => change(name, Number(event.target.value))}
+        onChange={(event) => {
+          const steps = Math.round((Number(event.target.value) - min) / step);
+          change(name, Math.min(max, Number((min + steps * step).toPrecision(12))));
+        }}
       />
     </div>
   );
@@ -129,6 +137,7 @@ export function Choice({ node }: { node: ChoiceNode }): ReactElement {
               </option>
             ))}
           </select>
+          <ChevronIcon />
         </div>
       </div>
     );

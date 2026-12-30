@@ -141,6 +141,11 @@ describe("the answer of a form", () => {
   const answer = (text: string, changed: Values, lang?: string): string =>
     formAnswer(resolve(parse(text), changed).nodes[0] as FormNode, lang);
 
+  it("adds no colon to a question", () => {
+    const text = `<Form>\n<Input label="What is it?" name="a" />\n<Input label="几个人？" name="b" />\n</Form>`;
+    expect(answer(text, { a: "A pen", b: "3 个" })).toBe("What is it? A pen\n几个人？3 个");
+  });
+
   it("has one line for each answer", () => {
     const text = `<Form>
   <Input label="Name:" name="who" />

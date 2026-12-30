@@ -8,6 +8,7 @@
  * - What the reader entered survives a reload through the host's store and later text.
  * - No tag is ever visible, whatever part of the reply has arrived.
  * - Figures side by side appear together, so none moves when the next one arrives.
+ * - A slider keeps a value between two of its steps until the reader moves it.
  * - A link goes to the host when it wants it.
  * - A chart is read with the arrow keys and opens into a table.
  */
@@ -139,6 +140,15 @@ it("shows figures side by side once all of them are there", () => {
   expect(find(".ac-held")).not.toBeNull();
   draw({ text: `${row}</Row>`, streaming: true });
   expect(page.querySelectorAll(".ac-stat")).toHaveLength(2);
+});
+
+it("shows a value between two steps as it is, and moves in steps", () => {
+  draw({ text: `<Slider label="Budget" name="b" min={10} max={300} step={10} value={75} />` });
+  const slider = find<HTMLInputElement>("input[type=range]");
+  expect(slider.value).toBe("75");
+  enter(slider, "78");
+  expect(slider.value).toBe("80");
+  expect(find("output").textContent).toBe("80");
 });
 
 it("hands a link to a host that wants it", () => {
