@@ -77,14 +77,10 @@ export interface Doc {
   readonly nodes: readonly unknown[];
   readonly issues: readonly Issue[];
 } // opaque but for `issues`
-export function parse(source: string, options?: { streaming?: boolean; blocks?: HostBlocks }): Doc;
+export function parse(source: string, options?: { streaming?: boolean }): Doc;
 
 /** Every expression worked out for what the reader changed so far. `values` holds the current value of every name. */
-export function resolve(
-  doc: Doc,
-  changed?: Values,
-  options?: { blocks?: HostBlocks; context?: unknown },
-): { nodes: Node[]; values: Values };
+export function resolve(doc: Doc, changed?: Values): { nodes: Node[]; values: Values };
 
 interface Base {
   id: string;
@@ -143,9 +139,7 @@ export type Node =
         ask: boolean;
         value: Value;
       })
-  | (Base & { type: "form"; title?: string; submit?: string; children: Node[] })
-  /** A block the host registered; `props` is what its `read` gave. */
-  | (Base & { type: "host"; name: string; props: unknown; children: Node[] });
+  | (Base & { type: "form"; title?: string; submit?: string; children: Node[] });
 
 export interface StepNode extends Base {
   type: "step";
@@ -179,7 +173,7 @@ export interface Issue {
   block?: string;
   message: string;
 }
-export function check(source: string, options?: { blocks?: HostBlocks }): Issue[];
+export function check(source: string): Issue[];
 
 /** The reply as Markdown without tags, for a terminal, a chat app, copy, read aloud, a preview. */
 export function toText(source: string, options?: TextOptions): string;
@@ -190,8 +184,6 @@ export function createTextStream(options?: TextOptions): {
 };
 export interface TextOptions {
   lang?: string;
-  blocks?: HostBlocks;
-  context?: unknown;
 }
 
 /** What the reader says by sending a form: one line for each answer; "" while there is none. */
@@ -205,38 +197,7 @@ The renderer and the plain-text form both read `Node[]` and nothing else. Neithe
 
 There is no incremental parser. A host hands over the text so far and it is parsed again; a reply is a few kilobytes. A test holds the cost of a long reply streamed in small pieces, and if that is ever too much, finished blocks can be cached behind the same function. `id` is the place in the tree, so what the reader moved stays moved while the rest arrives.
 
-### 2.2 Blocks of the host
-
-A host adds blocks of its own under names the language does not use. The model learns them from the host, not from our Skill.
-
-```ts
-// from "."
-export interface HostBlock<P = unknown> {
-  /** Attributes, worked out, to props. `null`: nothing is shown, neither drawn nor as text. */
-  read(attributes: Values, context: unknown): P | null;
-  /** The plain-text form, as Markdown. `children` is the text of what is inside. */
-  text(props: P, options: { lang: string; children: string; context: unknown }): string;
-}
-export type HostBlocks = Readonly<Record<string, HostBlock<any>>>;
-
-// from "./react"
-export interface DrawnBlock<P = unknown> extends HostBlock<P> {
-  View: React.ComponentType<{
-    props: P;
-    children: React.ReactNode;
-    open: boolean;
-    active: boolean;
-    onSay?: (text: string) => void;
-    lang: string;
-    context: unknown;
-  }>;
-}
-export type DrawnBlocks = Readonly<Record<string, DrawnBlock<any>>>;
-```
-
-`context` is the host's own and passes through untouched. That is how a block can depend on what the host knows and the reply only claims: `read` looks into `context` and answers `null` when the claim has no ground there.
-
-### 2.3 `./react`
+### 2.2 `./react`
 
 ```tsx
 export interface AgentCanvasProps {
@@ -257,15 +218,13 @@ export interface AgentCanvasProps {
   store?: { load(): Values | undefined; save(values: Values): void };
   /** Draws Markdown, around and inside blocks. Default: a small one of our own on `marked`. */
   markdown?: React.ComponentType<{ text: string; streaming: boolean }>;
-  blocks?: DrawnBlocks;
-  context?: unknown;
 }
 export function AgentCanvas(props: AgentCanvasProps): React.ReactElement;
 ```
 
-A host keeps `blocks`, `store` and `markdown` stable between renders. The component draws the whole reply, prose included, so nothing is mounted anew when the first block arrives. React always comes from outside.
+A host keeps `store` and `markdown` stable between renders. The component draws the whole reply, prose included, so nothing is mounted anew when the first block arrives. React always comes from outside.
 
-### 2.4 `./dom`
+### 2.3 `./dom`
 
 ```ts
 export function mount(
@@ -282,7 +241,7 @@ export function mount(
 
 A block is a sheet that lies on the page: its own surface, a hairline, a soft shadow and air around it. Someone who scrolls past sees at once what is prose and what is a block. A `Stat`, `Chart`, `Steps`, control or question outside a card gets the same sheet, so nothing a model writes lies loose on the page. Inside a card nothing is boxed again; space and hairlines separate. `Callout` is the exception, a tinted band.
 
-Figures are large and tabular. A chart has a light grid, direct labels for up to two series, a legend above that, and a reading line for mouse, touch and arrow keys; its table is one click away. Colour carries meaning (better, worse, warning) or tells series apart, never decoration.
+Figures are large and tabular. A chart has a light grid, a legend from two series on, and a reading line for mouse, touch and arrow keys; its table is one click away. Colour carries meaning (better, worse, warning) or tells series apart, never decoration.
 
 While a reply streams, a block appears once its opening tag is complete and fills as its content arrives. Until then its place is held by a quiet surface of about the final height; a tag is never visible. New blocks fade in, and not at all under `prefers-reduced-motion`. A block that is there does not move because of what follows inside it.
 
@@ -305,7 +264,7 @@ Set on `.agent-canvas` or any parent. The defaults use `light-dark()`, so one de
 
 ## 4. Untrusted text
 
-A reply can hold text from anywhere. Raw HTML is shown as text. Links are `http`, `https` and `mailto`, others become text. A picture in Markdown becomes a link to it, so opening a conversation loads nothing. Names are looked up in tables of our own, never on an object's prototype. Limits: 200 kB of source, 32 levels, 1,000 points and 8 series a chart, 1,000 entries from `range`, 50,000 steps an evaluation; past one of them the block shows its text.
+A reply can hold text from anywhere. Raw HTML is shown as text. Links are `http`, `https` and `mailto`, others become text. A picture in Markdown becomes a link to it, so opening a conversation loads nothing. Names are looked up in tables of our own, never on an object's prototype. Limits: 200 kB of source, 32 levels, 1,000 points and 6 series a chart, 1,000 entries from `range`, 50,000 steps an evaluation; past one of them the block shows its text.
 
 `onSay` is called only by a click or a key of the reader.
 
@@ -338,7 +297,8 @@ Also gone:
 - **Half-written attributes.** The first version drew a chart point by point while its tag arrived. It cost a second reader for unfinished values. Now the place is held for the second or two.
 - **The incremental parser** and its caching, see 2.1.
 - **Scope, state and expressions in the renderer.** It gets finished values.
-- **The evolution card, its rule about invented cards, `anytime` buttons and "undone" marks.** They belong to the product that has them and come in as a host block with a `context`.
+- **The evolution card, its rule about invented cards, `anytime` buttons and "undone" marks.** They state what a product found out, not what the model says, so the product shows them itself, beside the reply. It may use this package to draw them.
+- **Blocks registered by a host.** With that card gone nobody needs them yet. An unknown tag shows its text, so they can be added later without breaking anything.
 - **Reading a form's answers back from the message that followed.** The `store` has them.
 - **A theme system.** Variables, one look.
 
