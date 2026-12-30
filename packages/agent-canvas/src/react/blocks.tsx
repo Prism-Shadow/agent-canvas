@@ -19,7 +19,7 @@ function Block({ node }: { node: Node }): ReactNode {
     case "markdown":
       return <Markdown text={node.text} streaming={streaming && node.open} />;
     case "pending":
-      return <Held kind="pending" block={node.block.toLowerCase()} />;
+      return <Held kind="pending" block={node.block.toLowerCase()} title={node.title} />;
     case "card": {
       const { source, asOf } = node;
       const evidence = [
@@ -49,7 +49,7 @@ function Block({ node }: { node: Node }): ReactNode {
       return <Chart node={node} />;
     case "steps":
       return (
-        <Sheet kind="steps">
+        <Sheet kind="steps" title={node.title}>
           <ol className="ac-steps">
             {node.children.map((step) => (
               <Step key={step.id} step={step} />
@@ -113,9 +113,17 @@ function Block({ node }: { node: Node }): ReactNode {
 }
 
 /** Holds the place of a block that is still arriving, at about the height it will have. */
-function Held({ kind, block }: { kind: string; block: string }): ReactNode {
+function Held({
+  kind,
+  block,
+  title,
+}: {
+  kind: string;
+  block: string;
+  title?: string | undefined;
+}): ReactNode {
   return (
-    <Sheet kind={kind}>
+    <Sheet kind={kind} title={title}>
       <div className="ac-held" data-block={block} />
     </Sheet>
   );
@@ -153,8 +161,8 @@ function Row({ node }: { node: RowNode }): ReactNode {
 function Stat({ node }: { node: StatNode }): ReactNode {
   const { lang, words } = useHost();
   const { label, value, from, better, note } = node;
-  const figure = (n: number) => formatFigure(n, node, lang);
-  const change = typeof value === "number" && from !== undefined ? value - from : 0;
+  const figure = (n: number | string) => (typeof n === "number" ? formatFigure(n, node, lang) : n);
+  const change = typeof value === "number" && typeof from === "number" ? value - from : 0;
   const direction = change > 0 ? "up" : "down";
   // The difference of two percentages is in points, not in percent.
   const amount =
@@ -164,8 +172,8 @@ function Stat({ node }: { node: StatNode }): ReactNode {
   return (
     <div className="ac-stat">
       {label !== "" && <div className="ac-quiet">{label}</div>}
-      <div className="ac-figure">{typeof value === "number" ? figure(value) : value}</div>
-      {from !== undefined && typeof value === "number" && (
+      <div className="ac-figure">{figure(value)}</div>
+      {from !== undefined && (
         <div className="ac-change">
           {change !== 0 && (
             <span
