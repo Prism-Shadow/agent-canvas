@@ -56,7 +56,7 @@ function Markdown({ text, streaming }: MarkdownProps): ReactElement {
 const NONE: readonly Arrival[] = [];
 
 function Body(props: ReplyBodyProps): ReactElement {
-  const { text, streaming, arrivals = NONE, lang, replyKey, canAnswer, fill } = props;
+  const { text, streaming, arrivals = NONE, replyKey, canAnswer, fill } = props;
   const reply = useMemo(() => ({ text, arrivals }), [text, arrivals]);
   const store = useMemo(() => (replyKey === "" ? {} : { store: keptFor(replyKey) }), [replyKey]);
   return (
@@ -69,7 +69,6 @@ function Body(props: ReplyBodyProps): ReactElement {
         streaming={streaming}
         active={canAnswer}
         onSay={fill}
-        lang={lang}
         markdown={Markdown}
         {...store}
       />
@@ -79,5 +78,5 @@ function Body(props: ReplyBodyProps): ReactElement {
 
 export const replies = {
   Body,
-  plain: (text: string, lang: string): string => toText(text, { lang }),
+  plain: (text: string): string => toText(text),
 };
