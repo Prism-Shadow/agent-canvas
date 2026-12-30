@@ -44,7 +44,7 @@ _Figure_ is `format` (`number`, `compact`, `percent`: 12 is 12%, `ratio`: 0.12 i
 
 ### Expressions
 
-`{…}` holds a value or a calculation, never code: numbers, text, `true false null`, lists, objects, names, `+ - * / %`, `== != < <= > >=`, `&& || !`, `a ? b : c`, and the functions `round min max abs pow range map`. `map(list, x => …)` is the only place a function is written. `Math.round(x)` is read as `round(x)`. There is no other member access, no assignment, no statement.
+`{…}` holds a value or a calculation, never code: numbers, text, `true false null`, lists, objects, names, `+ - * / %`, `== != < <= > >=`, `&& || !`, `a ? b : c`, and the functions `round min max abs pow range map`. `range(1, 12)` is 1 to 12, both ends included. `map(list, x => …)` is the only place a function is written. `Math.round(x)` is read as `round(x)`. There is no other member access, no assignment, no statement.
 
 An expression is parsed by a small parser of our own and walked with a step limit. No part of a reply reaches `eval`, `Function`, HTML or a style.
 
@@ -243,7 +243,7 @@ A block is a sheet that lies on the page: its own surface, a hairline, a soft sh
 
 Figures are large and tabular. A chart has a light grid, a legend from two series on, and a reading line for mouse, touch and arrow keys; its table is one click away. Colour carries meaning (better, worse, warning) or tells series apart, never decoration.
 
-While a reply streams, a block appears once its opening tag is complete and fills as its content arrives. Until then its place is held by a quiet surface of about the final height; a tag is never visible. New blocks fade in, and not at all under `prefers-reduced-motion`. A block that is there does not move because of what follows inside it.
+While a reply streams, a block appears once its opening tag is complete and fills as its content arrives. Until then its place is held by a quiet surface of about the final height; a tag is never visible. The same holds for a chart that uses a value declared further down. New blocks fade in, and not at all under `prefers-reduced-motion`. A block that is there does not move because of what follows inside it.
 
 The width is the container's, by container query. At 320 px everything is one column.
 
