@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parse, resolve, type Node, type Values } from "../src/index.js";
+import { parse, resolve, toText, type Node, type Values } from "../src/index.js";
 
 const draw = (text: string, changed: Values = {}): Node[] => resolve(parse(text), changed).nodes;
 const one = (text: string, changed: Values = {}): Node | undefined => draw(text, changed)[0];
@@ -71,6 +71,12 @@ describe("steps", () => {
         children: [{ title: "A", children: [{ text: "a" }, { text: "Note." }] }, { title: "B" }],
       },
     ]);
+  });
+
+  it("keeps the title of the list", () => {
+    const text = '<Steps title="Plan"><Step title="A" /></Steps>';
+    expect(one(text)).toMatchObject({ type: "steps", title: "Plan" });
+    expect(toText(text)).toBe("**Plan**\n\n1. **A**");
   });
 
   it("gathers steps that have no list", () => {

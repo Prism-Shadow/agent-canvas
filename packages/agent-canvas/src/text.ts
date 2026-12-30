@@ -181,10 +181,13 @@ class Writer {
       case "chart":
         return this.chart(node);
       case "steps":
-        return node.children
-          .map((step, i) => this.step(step, `${i + 1}. `, inForm))
-          .filter((text) => text !== "")
-          .join("\n");
+        return paragraphs(
+          bold(node.title),
+          node.children
+            .map((step, i) => this.step(step, `${i + 1}. `, inForm))
+            .filter((text) => text !== "")
+            .join("\n"),
+        );
       case "callout": {
         const { tone, title } = node;
         const head = this.words.tone[tone] + (title === undefined ? "" : this.words.colon + title);
@@ -222,18 +225,18 @@ class Writer {
 
   private stat({ label, value, from, note, format, unit }: StatNode): string {
     const figure: Figure = { ...(format && { format }), ...(unit && { unit }) };
-    if (typeof value === "string") {
-      return this.line(label, value + (note === undefined ? "" : this.words.note(note)));
-    }
+    const written = (part: number | string): string =>
+      typeof part === "number" ? this.figure(part, figure) : part;
     const notes: string[] = [];
-    if (from !== undefined) {
+    if (from !== undefined) notes.push(this.words.was(written(from)));
+    if (typeof from === "number" && typeof value === "number") {
       const change = Number((value - from).toPrecision(12));
       const sign = change > 0 ? "+" : "";
-      notes.push(this.words.was(this.figure(from, figure)), sign + this.figure(change, figure));
+      notes.push(sign + this.figure(change, figure));
     }
     if (note !== undefined) notes.push(note);
     const after = notes.length === 0 ? "" : this.words.note(notes.join(this.words.comma));
-    return this.line(label, this.figure(value, figure) + after);
+    return this.line(label, written(value) + after);
   }
 
   private step({ title, time, children }: StepNode, marker: string, inForm: boolean): string {

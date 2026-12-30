@@ -8,7 +8,7 @@ export const ATTRIBUTES = {
   Row: [],
   Stat: ["label", "value", "from", "better", "note", ...FIGURE],
   Chart: ["kind", "title", "x", "series", "xLabel", ...FIGURE],
-  Steps: [],
+  Steps: ["title"],
   Step: ["title", "time"],
   Callout: ["tone", "title"],
   Details: ["title"],

@@ -106,6 +106,15 @@ describe("the plain-text form", () => {
     },
   );
 
+  it("shows a value before as it is written when there is no difference to work out", () => {
+    expect(toText('<Stat label="Run" value="29:40" from="34:00" />')).toBe(
+      "- **Run**: 29:40 (was 34:00)",
+    );
+    expect(toText('<Stat label="Reply" value={5.4} from={3.1} unit="h" />')).toBe(
+      "- **Reply**: 5.4 h (was 3.1 h, +2.3 h)",
+    );
+  });
+
   it("leaves out a block whose tag is cut off by the end of the text", () => {
     const text = 'Three nights.\n\n<Stat label="Total" value={540} format="usd" />';
     for (let end = 16; end < text.length; end++) {

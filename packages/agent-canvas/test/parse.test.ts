@@ -56,6 +56,21 @@ describe("a reply that is still arriving", () => {
     expect(draw(`Sum:\n\n${tag}`, {}, true).at(-1)).toMatchObject({ type: "stat", open: false });
   });
 
+  it("gives the title of a block that is still arriving as soon as it is whole", () => {
+    const text = '<Chart kind="bar" title="Sales" x={["a"]} series={[[1]]} />';
+    const titles = [24, 31, 40, 55].map((end) => draw(text.slice(0, end), {}, true)[0]);
+    expect(titles).toEqual([
+      { type: "pending", id: "0", open: true, block: "Chart" },
+      ...Array.from({ length: 3 }, () => ({
+        type: "pending",
+        id: "0",
+        open: true,
+        block: "Chart",
+        title: "Sales",
+      })),
+    ]);
+  });
+
   it("holds the place of a block that needs a name declared further down", () => {
     const chart = "<Chart x={range(1, 3)} series={[map(range(1, 3), x => x * n)]} />";
     const callout = "<Callout show={n > 5}>Much</Callout>";

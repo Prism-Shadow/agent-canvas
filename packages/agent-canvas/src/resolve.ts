@@ -5,7 +5,7 @@
 import { Evaluator, toNumber, toText } from "./evaluate.js";
 import type { Expression } from "./expression.js";
 import { UNKNOWN, withUnit } from "./figure.js";
-import type { Block, Item, Text, Tree } from "./parse.js";
+import type { Block, Item, Pending, Text, Tree } from "./parse.js";
 import type {
   ChartNode,
   ChoiceNode,
@@ -13,6 +13,7 @@ import type {
   InputNode,
   Node,
   Option,
+  PendingNode,
   Series,
   SliderNode,
   StatNode,
@@ -177,7 +178,7 @@ class Resolver {
     if (item.type === "pending") {
       // A step is part of its list, and a state is never seen: neither has a place to hold.
       if (item.name !== "Step" && item.name !== "State") {
-        nodes.push({ type: "pending", id, open: true, block: item.name });
+        nodes.push(pendingFor(item));
       }
       return;
     }
@@ -213,13 +214,13 @@ class Resolver {
       return;
     }
     if (item.name === "Steps") {
-      this.steps(nodes, item);
+      this.steps(nodes, item, read);
       return;
     }
     const node = this.block(item, read);
     if (node !== null) nodes.push(node);
     else if (this.waits && this.tree.streaming) {
-      nodes.push({ type: "pending", id, open: true, block: item.name });
+      nodes.push(pendingFor(item));
     } else this.asText(nodes, item, read);
   }
 
@@ -290,7 +291,7 @@ class Resolver {
     return { type: "step", id, open, ...head, children: this.children(block) };
   }
 
-  private steps(nodes: Node[], block: Block): void {
+  private steps(nodes: Node[], block: Block, read: AttributeValues): void {
     const children: StepNode[] = [];
     for (const item of block.children) {
       const own: Node[] = [];
@@ -301,8 +302,9 @@ class Resolver {
         else (children.at(-1)?.children ?? nodes).push(node);
       }
     }
-    const list: StepsNode = { type: "steps", id: block.id, open: block.open, children };
-    if (children.length > 0 || block.open) nodes.push(list);
+    const { id, open } = block;
+    const list: StepsNode = { type: "steps", id, open, ...read.text("title"), children };
+    if (children.length > 0 || open) nodes.push(list);
   }
 
   private stat({ id, open }: Block, read: AttributeValues): StatNode {
@@ -310,7 +312,7 @@ class Resolver {
     const written = read.value("value");
     if (label === "") read.say('`label` is missing; write label="…"');
     if (written === undefined) read.say("`value` is missing; write value={42}");
-    const from = read.number("from");
+    const { from: before } = read.text("from");
     const better = read.oneOf("better", BETTER);
     const number = toNumber(written);
     // "2024" is a year. Text is a figure when something says so.
@@ -324,12 +326,13 @@ class Resolver {
       if (format !== undefined && text !== "" && number === null) {
         read.say("`format` does nothing for text; write the unit into it", "warning");
       }
-      return { ...base, value: text === "" ? UNKNOWN : withUnit(text, unit) };
+      const from = before === undefined ? {} : { from: withUnit(before, unit) };
+      return { ...base, value: text === "" ? UNKNOWN : withUnit(text, unit), ...from };
     }
     return {
       ...base,
       value: number,
-      ...(from === null ? {} : { from }),
+      ...(before === undefined ? {} : { from: toNumber(before) ?? before }),
       ...(better === undefined ? {} : { better }),
       ...read.figure([number]),
     };
@@ -457,6 +460,18 @@ class Resolver {
     const value = multiple ? [...new Set(picked)] : (picked[0] ?? null);
     return { type: "choice", ...base, options, multiple, ask, value };
   }
+}
+
+function pendingFor({ id, name, attributes }: Block | Pending): PendingNode {
+  const title = attributes.get("title");
+  const isText = title?.op === "value" && typeof title.value === "string" && title.value !== "";
+  return {
+    type: "pending",
+    id,
+    open: true,
+    block: name,
+    ...(isText ? { title: title.value as string } : {}),
+  };
 }
 
 type ControlBase = { id: string; open: boolean; name: string; label?: string };
