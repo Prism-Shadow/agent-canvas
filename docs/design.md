@@ -334,7 +334,7 @@ Also gone:
 
 - **Three kinds of chart.** Of 41 charts 37 were lines or bars; two donuts, a scatter and an area were the rest. With them go stacking, axis limits, point labels and rows as data, which no reply used.
 - **Attributes that were rare or never written:** `digits`, `tone` on cards and figures, `href`, a source on every block, `status`, `hint`, `required`, `min`/`max` on text, `email`, `url`, multi-line text.
-- **Most functions.** Seven were used of more than forty. Text templates, member access, `??` and `filter` were never used.
+- **Most functions.** Seven were used. Text templates, member access, `??` and `filter` were never used.
 - **Half-written attributes.** The first version drew a chart point by point while its tag arrived. It cost a second reader for unfinished values. Now the place is held for the second or two.
 - **The incremental parser** and its caching, see 2.1.
 - **Scope, state and expressions in the renderer.** It gets finished values.
