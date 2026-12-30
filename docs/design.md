@@ -183,6 +183,7 @@ export function createTextStream(options?: TextOptions): {
   end(): string;
 };
 export interface TextOptions {
+  /** BCP 47. Default: the language of the reply. */
   lang?: string;
 }
 
@@ -210,7 +211,7 @@ export interface AgentCanvasProps {
   onSay?: (text: string) => void;
   /** Opens a link. Default: a new tab. */
   onLink?: (href: string) => void;
-  /** BCP 47. The few words of our own exist in English and Chinese. Default "en". */
+  /** BCP 47, for figures and the few words of our own (English, Chinese). Default: the language of the reply. */
   lang?: string;
   /** Default "auto": the `color-scheme` of the page around it. */
   theme?: "light" | "dark" | "auto";
@@ -221,6 +222,8 @@ export interface AgentCanvasProps {
 }
 export function AgentCanvas(props: AgentCanvasProps): React.ReactElement;
 ```
+
+A reply is one piece in one language, whatever the app around it speaks: its own words are counted, Chinese characters against words in Latin letters. So a host has no need to pass `lang`.
 
 A host keeps `store` and `markdown` stable between renders. The component draws the whole reply, prose included, so nothing is mounted anew when the first block arrives. React always comes from outside.
 
@@ -253,7 +256,7 @@ The width is the container's, by container query. At 320 px everything is one co
 
 ### Variables
 
-Set on `.agent-canvas` or any parent. The defaults use `light-dark()`, so one definition covers both themes. All our rules sit under `.agent-canvas`, are easy to override, and form one file without `url()`, so a host may also inline it.
+Set on `.agent-canvas` or any parent. The defaults use `light-dark()`, so one definition covers both themes. All our rules sit under `.agent-canvas`, are easy to override, and form one file without `url()`, so a host may also inline it. They count on no browser default, because many pages reset those.
 
 | Variable                                          |                                                |
 | ------------------------------------------------- | ---------------------------------------------- |
