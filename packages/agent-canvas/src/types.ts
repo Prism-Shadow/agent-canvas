@@ -1,10 +1,5 @@
 export type Value =
-  | null
-  | boolean
-  | number
-  | string
-  | readonly Value[]
-  | { readonly [key: string]: Value };
+  null | boolean | number | string | readonly Value[] | { readonly [key: string]: Value };
 
 export type Values = Readonly<Record<string, Value>>;
 
@@ -160,14 +155,6 @@ export interface FormNode extends Base {
   children: Node[];
 }
 
-/** A block the host registered; `props` is what its `read` gave. */
-export interface HostNode extends Base {
-  type: "host";
-  name: string;
-  props: unknown;
-  children: Node[];
-}
-
 /** What a renderer draws: every expression is worked out and every value is checked. */
 export type Node =
   | MarkdownNode
@@ -182,28 +169,9 @@ export type Node =
   | SliderNode
   | InputNode
   | ChoiceNode
-  | FormNode
-  | HostNode;
+  | FormNode;
 
-/** A block of the host's own, under a name the language does not use. */
-export interface HostBlock<P = unknown> {
-  /** Attributes, worked out, to props. `null`: nothing is shown, neither drawn nor as text. */
-  read(attributes: Values, context: unknown): P | null;
-  /** The plain-text form, as Markdown. `children` is the text of what is inside. */
-  text(props: P, options: { lang: string; children: string; context: unknown }): string;
-}
-
-// Blocks with different props stand in one table; each is only given what its own `read` returned.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type HostBlocks = Readonly<Record<string, HostBlock<any>>>;
-
-export interface ResolveOptions {
-  blocks?: HostBlocks;
-  /** The host's own; passed through to its blocks untouched. */
-  context?: unknown;
-}
-
-export interface TextOptions extends ResolveOptions {
+export interface TextOptions {
   /** BCP 47. The few words of our own exist in English and Chinese. Default "en". */
   lang?: string;
 }
