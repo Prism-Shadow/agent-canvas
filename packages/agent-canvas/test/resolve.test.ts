@@ -16,6 +16,11 @@ describe("figures", () => {
     expect(node).not.toHaveProperty("unit");
   });
 
+  it("works out braces in a quoted text, and leaves those that name nothing", () => {
+    const text = '<State n={5} /><Stat label="{n} days" value="a {b}" note="{n}{n} of {n + 1}" />';
+    expect(one(text)).toMatchObject({ label: "5 days", value: "a {b}", note: "55 of 6" });
+  });
+
   it("shows a figure that is not known as a dash, never as zero", () => {
     expect(one('<Stat label="A" value={b * 2} format="usd" />')).toMatchObject({ value: "—" });
   });
@@ -86,6 +91,12 @@ describe("what the reader changes", () => {
     const { nodes, values } = resolve(parse(text));
     expect(values).toEqual({ nights: 3, total: 540 });
     expect(nodes.map(({ type }) => type)).toEqual(["slider", "stat"]);
+  });
+
+  it("hides what depends on a pick until there is one", () => {
+    const ask = '<Choice name="c" options={["a", "b"]} /><Callout show={c}>You took {c}</Callout>';
+    expect(draw(ask)).toHaveLength(1);
+    expect(draw(ask, { c: "b" })[1]).toMatchObject({ children: [{ text: "You took b" }] });
   });
 
   it("works everything out again, and ids stay", () => {

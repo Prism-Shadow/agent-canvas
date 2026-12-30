@@ -40,6 +40,8 @@ export type Item = Text | Block | Pending;
 
 export interface Tree extends Doc {
   readonly nodes: readonly Item[];
+  /** More may come: a name that is not declared yet may still be. */
+  readonly streaming: boolean;
 }
 
 const MAX_SOURCE = 200_000;
@@ -50,7 +52,7 @@ const MAX_BRACE = 500;
 const FENCE = /(`{3,}|~{3,})([^\n]*)/y;
 const TAG = /<(\/?)([A-Z][A-Za-z0-9]*)(?![\w-])/y;
 /** What may still become the name of a tag. */
-const TAG_START = /<\/?(?:[A-Z][A-Za-z0-9]*)?$/y;
+const TAG_START = /<\/?((?:[A-Z][A-Za-z0-9]*)?)$/y;
 const PLAIN = /[^\n<{`]+/y;
 const SPACES = /[ \t]*/y;
 const KNOWN = `(?:${BLOCK_NAMES.join("|")})(?![\\w-])`;
@@ -100,7 +102,7 @@ class Reader {
       }
       this.endText(false);
     } else this.leaveOpen();
-    return { nodes: this.root, issues: this.issues };
+    return { nodes: this.root, issues: this.issues, streaming: !this.complete };
   }
 
   /** The reply goes on: what it ends inside of is open. */
@@ -325,9 +327,10 @@ class Reader {
   /** Reads the tag at `at`. False: it is still arriving. Null: there is none. */
   private tag(at: number): boolean | null {
     const { source } = this;
-    if (!this.complete && this.match(TAG_START, at) !== null) {
+    const start = this.match(TAG_START, at);
+    if (start !== null && (!this.complete || BLOCK_NAMES.some((n) => n.startsWith(start[1]!)))) {
       this.at = at;
-      return false;
+      return this.complete ? this.leaveOut(source.length) : false;
     }
     const found = this.match(TAG, at);
     if (found === null) return null;
@@ -349,6 +352,10 @@ class Reader {
     for (const problem of tag.problems) {
       this.issue(problem.level, problem.message, name, problem.at);
     }
+    if (/\n[ \t]*\n/.test(source.slice(at, tag.end))) {
+      this.issue("warning", "a blank line inside the tag; plain Markdown would show it", name);
+    }
+    if (tag.cut) return this.leaveOut(tag.end);
     this.open(name, this.lineOf(at), tag.attributes);
     this.at = tag.end;
     this.atStart = true;

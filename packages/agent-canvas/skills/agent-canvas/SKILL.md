@@ -24,7 +24,7 @@ I would book the first two nights now.
 
 ## When
 
-- **Say the answer first, in a sentence.** Someone who sees no block must still get it. Then one or two blocks; do not say again in prose what they show.
+- **Say the answer first, in a sentence.** Someone who sees no block must still get it. Then one or two blocks, rarely more; do not say again in prose what they show.
 - A block has to save the reader work: several figures, a trend, steps to follow, values to play with, options to pick. One fact, an opinion, comfort, an explanation, code: prose only. A comparison in words is a Markdown table.
 - Let the block calculate: `value={nights * 180}` beats a number you worked out, and a slider can change it.
 - Never invent a figure to fill a block. Put `source` and `asOf` on what you looked up, and say so when a figure is your estimate.
@@ -40,7 +40,7 @@ Around Markdown and other blocks, with a closing tag:
 
 Without content, ending in `/>`:
 
-- `<Stat label value from note />` one figure. `from` is the value before; the change is shown. `better="down"` where less is good. A range is text: `value="3 to 5"`.
+- `<Stat label="First reply" value={5.4} from={3.1} unit="h" note />` one figure. `from` is the value before; the change is shown. `better="down"` where less is good. A range is text and carries its own unit: `value="€50 to 120"`.
 - `<Chart kind="line" title x={["Jan", "Feb"]} series={[{ name: "Sales", values: [120, 150] }]} xLabel />` kind: line for a trend, bar for a comparison. One value for each x, null for a gap.
 - `<State total={nights * 180} />` a value with a name, for other blocks to use.
 
@@ -50,12 +50,12 @@ The reader changes these; whatever uses the `name` follows:
 - One question: `<Choice ask label="Which one?" options={["A", "B"]} />` at the end of the reply. A pick is the answer.
 - Several questions: controls inside `<Form title submit="Continue">`. It has its own button.
 
-`format` and `unit` go on Stat, Chart and Slider. format: number, compact, percent (12 is 12%), ratio (0.12 is 12%, for a rate you calculate with), or a currency such as usd. `unit` is any text: `unit="km"`. `show={condition}` goes on every block.
+`format` and `unit` go on Stat, Chart and Slider. format: number, compact, percent for `a / b * 100` (12 is 12%), ratio for `a / b` (0.12 is 12%), or a currency such as usd. `unit` is any text: `unit="km"`. `show={condition}` goes on every block.
 
 ## Values
 
 - `name="text"` or `name={expression}`. Numbers, lists and conditions go in braces.
-- An expression has numbers, text in quotes, names, lists, `+ - * / %`, `== != < <= > >=`, `&& || !`, `a ? b : c`, and round(x, digits), min, max, abs, pow(a, b), range(1, 13) for 1 to 12, map(list, x => x * 2). Nothing else: no `list[0]`, no `a.b`, no other functions.
+- An expression has numbers, text in quotes, names, lists, `+ - * / %`, `== != < <= > >=`, `&& || !`, `a ? b : c`, and round(x, digits), min, max, abs, pow(a, b), range(1, 12) for 1 to 12, both included, map(list, x => x * 2). Nothing else: no `list[0]`, no `a.b`, no other functions.
 - `{total}` also works in text inside a block, not in the Markdown around it.
 - It is not React or HTML: no other tags, no style, no handlers, no loops over tags. Never put your tags in a code fence.
 
@@ -64,7 +64,7 @@ A chart that follows a slider:
 ```
 <Card title="Savings">
   <Slider label="A month" name="monthly" min={100} max={1000} step={50} value={300} format="usd" />
-  <State years={range(1, 11)} />
+  <State years={range(1, 10)} />
   <Chart kind="line" x={years} xLabel="Year" format="usd"
     series={[{ name: "Saved", values: map(years, y => monthly * 12 * y) }]} />
 </Card>

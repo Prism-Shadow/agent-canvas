@@ -78,6 +78,11 @@ export class Evaluator {
         return sized(
           Object.fromEntries(expression.entries.map(([key, item]) => [key, this.value(item)])),
         );
+      case "text":
+        return expression.parts
+          .map((part) => (typeof part === "string" ? part : this.inText(part)))
+          .join("")
+          .slice(0, MAX_TEXT);
       case "unary": {
         const of = this.value(expression.of);
         if (expression.sign === "!") return !isTrue(of);
@@ -97,6 +102,16 @@ export class Evaluator {
         return typeof result === "number" ? finite(result) : result;
       }
     }
+  }
+
+  /** Braces around what nothing declares are the author's own. */
+  private inText({ written, value }: { written: string; value: Expression }): string {
+    const before = this.problem;
+    this.problem = undefined;
+    const text = toText(this.value(value));
+    const isUnknown = this.problem !== undefined;
+    this.problem = before;
+    return isUnknown ? written : text;
   }
 
   private name(name: string): Value {
@@ -164,14 +179,15 @@ export class Evaluator {
         return numbers.reduce((x, y) => (name === "min" ? Math.min(x, y) : Math.max(x, y)));
       }
       default:
-        // range(5) is 0 to 4; range(1, 5) is 1 to 4; range(0, 100, 10) is 0, 10, … 90.
-        return a === null ? null : this.range(b === null ? 0 : a, b ?? a, c);
+        // range(5) is 0 to 4; with two ends both are in it: range(1, 12) is 1 to 12.
+        if (a === null) return null;
+        return b === null ? this.range(0, a - 1, 1) : this.range(a, b, c);
     }
   }
 
   private range(from: number, to: number, step: number | null): Value {
     const by = step === null || step === 0 ? (to < from ? -1 : 1) : step;
-    const count = Math.max(0, Math.ceil(Number(((to - from) / by).toPrecision(12))));
+    const count = Math.max(0, Math.floor(Number(((to - from) / by).toPrecision(12))) + 1);
     if (count > MAX_RANGE) {
       this.problem ??= `a range has at most ${MAX_RANGE} entries`;
       return null;
