@@ -4,6 +4,18 @@
 
 让 AI Agent 在文字不够用的地方用界面回答：数字、图表、步骤、选项、小计算器。模型在普通 Markdown 里写几个标签，你的应用边接收边绘制。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/shops-zh-dark.png" />
+  <img src="docs/images/shops-zh-light.png" alt="回复里的一张卡片：三家门店的营业额与变化、两个月的柱状图和一条提醒" width="640" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/bill-dark.png" />
+  <img src="docs/images/bill-light.png" alt="回复里的一张卡片：账单金额、小费与人数两个滑块，以及每人应付的金额" width="640" />
+</picture>
+
+两张图都是小模型的真实回答，问题分别是“三个门店哪家值得注意？”和“帮我做一个分摊餐费的工具”。
+
 > **早期开发中。** 尚未发布到 npm，名称仍可能调整。
 
 ## 适合谁
@@ -23,11 +35,6 @@
 回复只是数据：不运行脚本，不带自己的 HTML，也不从网络加载任何内容。
 
 ## 使用
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/savings-dark.png" />
-  <img src="docs/images/savings-light.png" alt="一条关于储蓄的回复：先是文字，然后是一张卡片，里面有三个数字、一张折线图和三个可以改变它们的滑块" width="720" />
-</picture>
 
 **在 React 里。** 一个组件绘制整条回复，正文也在内。把目前收到的文字交给它即可。
 

@@ -4,6 +4,18 @@ English | [中文](README.zh.md)
 
 Lets an AI agent answer with UI where text falls short: figures, charts, steps, choices, a small calculator. The model writes a few tags in its ordinary Markdown, and your app draws them while the reply streams.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/signups-dark.png" />
+  <img src="docs/images/signups-light.png" alt="A card in a reply: a bar chart of signups by month, and below it three figures" width="640" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/bill-dark.png" />
+  <img src="docs/images/bill-light.png" alt="A card in a reply: an amount, two sliders for tip and people, and the share of each person" width="640" />
+</picture>
+
+Both are recorded answers of a small model, to “How are we doing?” with six months of signups, and to “I need something to split a restaurant bill”.
+
 > **Early development.** Nothing is on npm yet, and names may still change.
 
 ## Who it is for
@@ -23,11 +35,6 @@ Anyone who shows a model's replies: a chat app, an agent harness, a support widg
 A reply is data. It never runs a script, brings its own HTML or loads anything from the network.
 
 ## Use it
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/savings-dark.png" />
-  <img src="docs/images/savings-light.png" alt="A reply about savings: text, then a card with three figures, a line chart and three sliders that change them" width="720" />
-</picture>
 
 **In React.** One component draws the whole reply, prose included. Hand it the text so far.
 

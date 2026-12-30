@@ -437,7 +437,7 @@
 }
 .ac-box > select + .ac-icon {
   flex: none;
-  margin-inline-start: -32px;
+  margin-inline-start: -24px;
   pointer-events: none;
   rotate: 90deg;
 }
