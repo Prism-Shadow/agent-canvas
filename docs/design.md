@@ -38,7 +38,7 @@ Three nights fit your budget.
 | `Form`          | `title submit`                                                      | several questions answered together                              |
 | `State`         | any name                                                            | a value worked out from others: `<State total={nights * 180} />` |
 
-_Figure_ is `format` (`number`, `compact`, `percent`: 12 is 12%, `ratio`: 0.12 is 12%, or a currency such as `usd`) and `unit`. `show={condition}` works on every block. Text inside a block is Markdown, and `{expression}` in it is worked out.
+_Figure_ is `format` (`number`, `compact`, `percent`: 12 is 12%, `ratio`: 0.12 is 12%, or a currency such as `usd`) and `unit`. A currency sign as a unit stands before the figure and before the field, any other unit behind. `show={condition}` works on every block. Text inside a block is Markdown, and `{expression}` in it is worked out.
 
 `<Choice ask>` outside a form is a question to the reader: picking an option answers it. In a `Form` the button answers.
 
@@ -243,6 +243,10 @@ A block is a sheet that lies on the page: its own surface, a hairline, a soft sh
 
 Figures are large and tabular. A chart has a light grid, a legend from two series on, and a reading line for mouse, touch and arrow keys; its table is one click away. Colour carries meaning (better, worse, warning) or tells series apart, never decoration.
 
+When the figures of a card carry, as `from`, exactly the values of one of two series beside them, that series is the past and gets a quiet grey; the present one gets the first colour. The order of the series does not decide it, because models write both orders. Any other two series weigh the same.
+
+A form puts its options into boxes, side by side in up to three columns as the longest one allows, so that its questions look alike. Outside a form a few short options are one bar. More than seven become a menu, unless several can be picked or they carry descriptions.
+
 While a reply streams, a block appears once its opening tag is complete and fills as its content arrives. Until then its place is held by a quiet surface of about the final height; a tag is never visible. The same holds for a chart that uses a value declared further down, and for figures or controls side by side, which appear together because they share the width. New blocks fade in, and not at all under `prefers-reduced-motion`. A block that is there does not move because of what follows inside it.
 
 The width is the container's, by container query. At 320 px everything is one column.
@@ -260,6 +264,7 @@ Set on `.agent-canvas` or any parent. The defaults use `light-dark()`, so one de
 | `--ac-accent`, `--ac-on-accent`                   | controls, focus, the send button               |
 | `--ac-info`, `--ac-good`, `--ac-warn`, `--ac-bad` | inks; their tints are mixed from them          |
 | `--ac-chart-1` … `--ac-chart-6`                   | series                                         |
+| `--ac-chart-past`                                 | the past one of two series                     |
 | `--ac-radius`, `--ac-shadow`                      | the sheet; controls take a share of the radius |
 
 ## 4. Untrusted text
