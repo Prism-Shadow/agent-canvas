@@ -1,0 +1,38 @@
+{
+  "name": "@prismshadow/agent-canvas",
+  "version": "0.1.0",
+  "description": "UI in an AI agent's reply: a small tag language in Markdown that a model writes and any harness can draw.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prism-Shadow/agent-canvas.git",
+    "directory": "packages/agent-canvas"
+  },
+  "homepage": "https://github.com/Prism-Shadow/agent-canvas#readme",
+  "bugs": "https://github.com/Prism-Shadow/agent-canvas/issues",
+  "engines": {
+    "node": ">=22"
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
