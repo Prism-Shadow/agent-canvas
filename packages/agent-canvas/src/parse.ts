@@ -34,6 +34,8 @@ export interface Pending {
   type: "pending";
   id: string;
   name: BlockName;
+  /** Those that are there already. */
+  attributes: Attributes;
 }
 
 export type Item = Text | Block | Pending;
@@ -341,9 +343,9 @@ class Reader {
     if (!/[\s/>]/.test(source[after] ?? " ")) return null;
 
     const tag = readTag(source, after, this.complete);
-    if (tag === null) {
+    if (tag.cut && !this.complete) {
       this.endText(false);
-      this.siblings.push({ type: "pending", id: this.nextId(), name });
+      this.siblings.push({ type: "pending", id: this.nextId(), name, attributes: tag.attributes });
       this.at = source.length;
       return false;
     }
@@ -408,7 +410,7 @@ class Reader {
     }
     const tag = readTag(source, after, this.complete);
     this.at = at;
-    if (tag === null) return false;
+    if (tag.cut && !this.complete) return false;
     const near = closest(name, BLOCK_NAMES);
     const instead = near === undefined ? `there are ${BLOCK_NAMES.join(", ")}` : `use <${near}>`;
     this.issue("error", `there is no block <${name}>; ${instead}`, undefined, at);

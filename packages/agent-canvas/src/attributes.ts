@@ -14,7 +14,7 @@ export interface Tag {
   attributes: Attributes;
   /** It ended with `/>`. */
   closed: boolean;
-  /** The reply ended inside it. */
+  /** The text ends inside it. It holds the attributes that are whole. */
   cut: boolean;
   /** The index after it. */
   end: number;
@@ -27,8 +27,8 @@ const NEXT_ATTRIBUTE = /\s[A-Za-z_][\w-]*=(?!=)/;
 /** A blank line, or a line that starts with a tag: no quoted text goes on past either. */
 const PAST_QUOTE = /\n[ \t]*(?:\n|<\/?[A-Z])/;
 
-/** Reads from `at`, the index after the tag's name. Null: the text may go on, and the tag with it. */
-export function readTag(text: string, at: number, complete: boolean): Tag | null {
+/** Reads from `at`, the index after the tag's name. `complete`: no more text will come. */
+export function readTag(text: string, at: number, complete: boolean): Tag {
   const attributes = new Map<string, Expression>();
   const problems: Tag["problems"] = [];
   const say = (where: number, message: string, level: "error" | "warning" = "error"): void => {
@@ -49,7 +49,7 @@ export function readTag(text: string, at: number, complete: boolean): Tag | null
     skipSpace();
     const char = text[at];
     if (char === undefined || char === "<") {
-      if (char === undefined && !complete) return null;
+      if (char === undefined && !complete) return done(text.length, false, true);
       say(at, "the tag has no `>`");
       return done(at, false, char === undefined);
     }
@@ -57,7 +57,7 @@ export function readTag(text: string, at: number, complete: boolean): Tag | null
     if (char === "/" && text[at + 1] === ">") return done(at + 2, true);
     if (char === "{") {
       const end = braceEnd(text, at);
-      if (end === null && !complete) return null;
+      if (end === null && !complete) return done(text.length, false, true);
       if (text.slice(at, at + 3) !== "{/*") say(at, "write each attribute as name={value}");
       at = end === null ? lineEnd() : end.at + (end.broken ? 0 : 1);
       continue;
@@ -73,7 +73,7 @@ export function readTag(text: string, at: number, complete: boolean): Tag | null
     const afterName = at;
     skipSpace();
     if (text[at] !== "=") {
-      if (at >= text.length && !complete) return null;
+      if (at >= text.length && !complete) return done(text.length, false, true);
       at = afterName;
       attributes.set(name, { op: "value", value: true });
       continue;
@@ -83,7 +83,7 @@ export function readTag(text: string, at: number, complete: boolean): Tag | null
     const quote = closingQuote(text[at]);
     if (quote !== undefined) {
       const end = quoteEnd(text, at, quote);
-      if (end === null && !complete) return null;
+      if (end === null && !complete) return done(text.length, false, true);
       let raw = text.slice(at + 1, end?.at ?? text.length);
       if (end === null || end.broken) {
         // The end of the tag was read as text too: `<Card title="Budget>`.
@@ -94,7 +94,7 @@ export function readTag(text: string, at: number, complete: boolean): Tag | null
       attributes.set(name, quotedText(unescape(raw)));
     } else if (text[at] === "{") {
       const end = braceEnd(text, at);
-      if (end === null && !complete) return null;
+      if (end === null && !complete) return done(text.length, false, true);
       const last = end?.at ?? lineEnd();
       let inner = text.slice(at + 1, last);
       let next = end?.broken === false ? last + 1 : last;
@@ -118,7 +118,7 @@ export function readTag(text: string, at: number, complete: boolean): Tag | null
       BARE.lastIndex = at;
       const bare = BARE.exec(text)![0].replace(/\/$/, "");
       at += bare.length;
-      if (at >= text.length && !complete) return null;
+      if (at >= text.length && !complete) return done(text.length, false, true);
       const read = parseExpression(bare);
       const literal = "value" in read && read.value.op === "value";
       attributes.set(name, literal ? read.value : { op: "value", value: bare });

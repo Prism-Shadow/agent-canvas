@@ -36,7 +36,7 @@ Around Markdown and other blocks, with a closing tag:
 
 - `<Card title subtitle source asOf>` one topic. `<Row>` its blocks side by side. `<Details title>` what few will need.
 - `<Callout tone title>` the one thing not to miss. tone: info, success, warning, danger.
-- `<Steps><Step title time>…</Step></Steps>` instructions, a plan, a history. `time` is any text: "09:00", "Day 2".
+- `<Steps title><Step title time>…</Step></Steps>` instructions, a plan, a history. `time` is any text: "09:00", "Day 2".
 
 Without content, ending in `/>`:
 

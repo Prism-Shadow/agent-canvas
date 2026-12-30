@@ -63,6 +63,8 @@ export interface MarkdownNode extends Base {
 export interface PendingNode extends Base {
   type: "pending";
   block: string;
+  /** As soon as it is known. */
+  title?: string;
 }
 
 export interface CardNode extends Base {
@@ -83,7 +85,8 @@ export interface StatNode extends Base, Figure {
   type: "stat";
   label: string;
   value: number | string;
-  from?: number;
+  /** The value before. The change is known only when both are numbers. */
+  from?: number | string;
   better?: "up" | "down";
   note?: string;
 }
@@ -99,6 +102,7 @@ export interface ChartNode extends Base, Figure {
 
 export interface StepsNode extends Base {
   type: "steps";
+  title?: string;
   children: StepNode[];
 }
 
