@@ -309,9 +309,9 @@ A reply can hold text from anywhere. Raw HTML is shown as text. Links are `http`
 
 `onSay` is called only by a click or a key of the reader.
 
-## 5. What came from Floe and what did not
+## 5. What came from the first version and what did not
 
-AgentCanvas is the second version of Floe, which was built inside one product. That one had 24 blocks. The choice here goes by what models wrote: 182 recorded replies to 82 everyday questions, 105 of them with blocks. They were recorded while the guide for the model was being tuned, so the counts say what is rare, not how rare. One of the 24, a product's own card, is left out of the table.
+A first version was built inside one product and had 24 blocks. The choice here goes by what models wrote: 182 recorded replies to 82 everyday questions, 105 of them with blocks. They were recorded while the guide for the model was being tuned, so the counts say what is rare, not how rare. A card of that product's own is not counted.
 
 | Kept      | in replies |     | Dropped             | in replies | instead                                             |
 | --------- | ---------- | --- | ------------------- | ---------- | --------------------------------------------------- |
@@ -335,7 +335,7 @@ Also gone:
 - **Three kinds of chart.** Of 41 charts 37 were lines or bars; two donuts, a scatter and an area were the rest. With them go stacking, axis limits, point labels and rows as data, which no reply used.
 - **Attributes that were rare or never written:** `digits`, `tone` on cards and figures, `href`, a source on every block, `status`, `hint`, `required`, `min`/`max` on text, `email`, `url`, multi-line text.
 - **Most functions.** Seven were used of more than forty. Text templates, member access, `??` and `filter` were never used.
-- **Half-written attributes.** Floe drew a chart point by point while its tag arrived. It cost a second reader for unfinished values. Now the place is held for the second or two.
+- **Half-written attributes.** The first version drew a chart point by point while its tag arrived. It cost a second reader for unfinished values. Now the place is held for the second or two.
 - **The incremental parser** and its caching, see 2.1.
 - **Scope, state and expressions in the renderer.** It gets finished values.
 - **The evolution card, its rule about invented cards, `anytime` buttons and "undone" marks.** They belong to the product that has them and come in as a host block with a `context`.
