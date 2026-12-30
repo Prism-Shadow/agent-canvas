@@ -1,0 +1,60 @@
+{
+  "name": "@penguinharness/agent-canvas",
+  "version": "0.1.0",
+  "description": "AgentCanvas for PenguinHarness: replies with figures, charts, steps, forms and small calculators, drawn in the Web App and readable as text everywhere else.",
+  "keywords": [
+    "penguin-plugin",
+    "penguinharness",
+    "agent-canvas",
+    "skills",
+    "ui"
+  ],
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Prism-Shadow/agent-canvas.git",
+    "directory": "integrations/penguin"
+  },
+  "homepage": "https://github.com/Prism-Shadow/agent-canvas#readme",
+  "bugs": "https://github.com/Prism-Shadow/agent-canvas/issues",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "./dist/index.js",
+  "browser": "./src/web/index.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/web",
+    "skills",
+    "ifaces.json",
+    "icon.svg"
+  ],
+  "scripts": {
+    "build": "tsup && penguin-kit build --project tsconfig.json --sources src --out ifaces.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@prismshadow/agent-canvas": "workspace:*",
+    "@prismshadow/penguin-core": "0.2.23",
+    "@prismshadow/penguin-ui": "0.2.23",
+    "@types/jsdom": "^21.1.7",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "jsdom": "^26.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
