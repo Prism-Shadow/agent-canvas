@@ -51,15 +51,7 @@ canvas.update(textSoFar, true); // 后面还有
 canvas.update(wholeText);
 ```
 
-**没有屏幕时。** `@prismshadow/agent-canvas` 的 `toText(reply)` 把回复变成普通 Markdown，边收边显示时用 `createTextStream()`。
-
-**外观**跟随 `color-scheme`。要和你的应用一致，在外层任意元素上设置变量，例如 `--ac-accent`、`--ac-surface`、`--ac-radius`，完整列表见[设计文档](docs/design.md)。
-
-想看实际效果，运行 `pnpm install && pnpm build && pnpm --dir examples dev`。
-
-## 使用
-
-渲染器还在路上。没有它也能用的部分：
+**没有屏幕时。** 语言核心不需要页面：
 
 ```ts
 import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
@@ -86,6 +78,10 @@ console.log(check(reply));
 `parse` 和 `resolve` 给出每个组件算好的值，供你自己的渲染器使用。在命令行中，`agent-canvas check <文件>` 与 `check` 作用相同。
 
 **教会模型这门语言**：把 `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` 放到你的 Agent 读取 Skill 的位置，或把其中 `SKILL.md` 的正文放进系统提示词。
+
+**外观**跟随 `color-scheme`。要和你的应用一致，在外层任意元素上设置变量，例如 `--ac-accent`、`--ac-surface`、`--ac-radius`，完整列表见[设计文档](docs/design.md)。
+
+想看实际效果，运行 `pnpm install && pnpm build && pnpm --dir examples dev`。
 
 ## 仓库结构
 

@@ -24,36 +24,6 @@ A reply is data. It never runs a script, brings its own HTML or loads anything f
 
 ## Use it
 
-The renderer is on its way. What works without one:
-
-```ts
-import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
-
-const reply = `Three nights fit your budget.
-
-<Card title="Hotel, Kyoto">
-  <Slider label="Nights" name="nights" min={1} max={10} value={3} />
-  <Stat label="Total" value={nights * 180} format="usd" />
-</Card>`;
-
-// For a terminal, a chat channel, copy or reading aloud.
-console.log(toText(reply));
-
-// The same while the reply arrives.
-const text = createTextStream();
-for (const delta of reply.match(/.{1,8}/gs)) process.stdout.write(text.push(delta));
-process.stdout.write(text.end());
-
-// What to fix, with line numbers; empty when all is well.
-console.log(check(reply));
-```
-
-`parse` and `resolve` give the finished values of every block to a renderer of your own. `agent-canvas check <file>` does the same as `check` in a shell.
-
-**Teach your model the language:** put `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` where your agent reads its Skills, or put the text of its `SKILL.md` in the system prompt.
-
-## Use it
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/savings-dark.png" />
   <img src="docs/images/savings-light.png" alt="A reply about savings: text, then a card with three figures, a line chart and three sliders that change them" width="720" />
@@ -81,7 +51,33 @@ canvas.update(textSoFar, true); // more follows
 canvas.update(wholeText);
 ```
 
-**Without a screen.** `toText(reply)` from `@prismshadow/agent-canvas` gives the reply as plain Markdown, `createTextStream()` while it arrives.
+**Without a screen.** The core needs no page:
+
+```ts
+import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
+
+const reply = `Three nights fit your budget.
+
+<Card title="Hotel, Kyoto">
+  <Slider label="Nights" name="nights" min={1} max={10} value={3} />
+  <Stat label="Total" value={nights * 180} format="usd" />
+</Card>`;
+
+// For a terminal, a chat channel, copy or reading aloud.
+console.log(toText(reply));
+
+// The same while the reply arrives.
+const text = createTextStream();
+for (const delta of reply.match(/.{1,8}/gs)) process.stdout.write(text.push(delta));
+process.stdout.write(text.end());
+
+// What to fix, with line numbers; empty when all is well.
+console.log(check(reply));
+```
+
+`parse` and `resolve` give the finished values of every block to a renderer of your own. `agent-canvas check <file>` does the same as `check` in a shell.
+
+**Teach your model the language:** put `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` where your agent reads its Skills, or put the text of its `SKILL.md` in the system prompt.
 
 **The look** follows `color-scheme`. To match your app, set variables on any element around it, such as `--ac-accent`, `--ac-surface` and `--ac-radius`; [the design](docs/design.md) lists them all.
 
@@ -95,7 +91,7 @@ To see it move, run `pnpm install && pnpm build && pnpm --dir examples dev`.
 | `integrations/`         | ready-made plugins for harnesses                                                   |
 | `examples/`             | pages that play a recorded reply, with no model and no key                         |
 
-The language comes first; the other folders arrive with their own pull requests.
+`integrations/` arrives with its own pull request.
 
 ## Contributing
 
