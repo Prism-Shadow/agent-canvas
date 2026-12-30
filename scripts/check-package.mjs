@@ -1,6 +1,6 @@
 // Packs a package as npm would publish it, installs the archive into an empty project outside the
-// workspace, and imports every entry point there. Catches a file that was left out of the archive
-// and an import that only works inside the workspace.
+// workspace, and imports every entry point there. Catches a file that was left out of the archive,
+// an import that only works inside the workspace, and a dependency npm cannot resolve.
 //   node scripts/check-package.mjs <package folder>
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -35,11 +35,16 @@ for (const [name, entry] of Object.entries(manifest.exports)) {
   const count = run("node", ["--input-type=module", "-e", probe], project).trim();
   console.log(`${specifier}: ${count} exports`);
 }
-for (const file of ["LICENSE", "README.md"]) {
+for (const file of ["LICENSE", "README.md", manifest.browser ?? ".", ...manifest.files]) {
   if (!existsSync(path.join(installed, file))) missing.push(file);
 }
 if (missing.length > 0) {
   console.error(`missing from the archive: ${missing.join(", ")}`);
+  process.exit(1);
+}
+const packed = readFileSync(path.join(installed, "package.json"), "utf8");
+if (packed.includes('"workspace:')) {
+  console.error("the archive still has a `workspace:` version in its package.json");
   process.exit(1);
 }
 console.log(`${manifest.name} ${manifest.version}: the archive installs and loads`);
