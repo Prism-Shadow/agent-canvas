@@ -29,7 +29,7 @@ Three nights fit your budget.
 | `Row`           |                                                                     | its children side by side in equal columns, as many as fit       |
 | `Stat`          | `label value from better note` + figure                             | one figure; with `from`, the change since                        |
 | `Chart`         | `kind="line\|bar" title x series xLabel` + figure                   | a trend, a comparison                                            |
-| `Steps`, `Step` | `Step`: `title time`                                                | instructions, a plan, a history                                  |
+| `Steps`, `Step` | `title`; `Step`: `title time`                                       | instructions, a plan, a history                                  |
 | `Callout`       | `tone="info\|success\|warning\|danger" title`                       | the one thing not to miss                                        |
 | `Details`       | `title`                                                             | what few will need, folded                                       |
 | `Slider`        | `label name min max step value` + figure                            | a number the reader plays with                                   |
@@ -50,7 +50,7 @@ An expression is parsed by a small parser of our own and walked with a step limi
 
 ### Reading what a model gets wrong
 
-A missing closing tag closes where its parent closes, or at the end. A number or a list written as text is read as what it is. Curly quotes are quotes. An unknown attribute is ignored; an unknown value falls back to the default. A block that cannot be read shows its text content; it never shows its tags and never takes the reply down. `check` names each of these so that the author can fix them.
+A missing closing tag closes where its parent closes, or at the end. A number or a list written as text is read as what it is. Curly quotes are quotes. Braces and `${…}` inside a text attribute are worked out, though the Skill does not teach them. An unknown attribute is ignored; an unknown value falls back to the default. A block that cannot be read shows its text content; it never shows its tags and never takes the reply down. `check` names each of these so that the author can fix them.
 
 ## 2. The package
 
@@ -89,7 +89,7 @@ interface Base {
 export type Node =
   | (Base & { type: "markdown"; text: string })
   /** Its opening tag is still arriving: `block` says which place to hold. */
-  | (Base & { type: "pending"; block: string })
+  | (Base & { type: "pending"; block: string; title?: string })
   | (Base & {
       type: "card";
       title?: string;
@@ -104,7 +104,7 @@ export type Node =
         type: "stat";
         label: string;
         value: number | string;
-        from?: number;
+        from?: number | string;
         better?: "up" | "down";
         note?: string;
       })
@@ -117,7 +117,7 @@ export type Node =
         series: Series[];
         xLabel?: string;
       })
-  | (Base & { type: "steps"; children: StepNode[] })
+  | (Base & { type: "steps"; title?: string; children: StepNode[] })
   | (Base & { type: "callout"; tone: Tone; title?: string; children: Node[] })
   | (Base & { type: "details"; title: string; children: Node[] })
   | (Base &
@@ -229,10 +229,10 @@ A host keeps `store` and `markdown` stable between renders. The component draws 
 ```ts
 export function mount(
   element: Element,
-  options?: Omit<AgentCanvasProps, "text" | "streaming">,
+  options?: Omit<AgentCanvasProps, "text" | "streaming" | "markdown">,
 ): {
   update(text: string, streaming?: boolean): void;
-  set(options: Omit<AgentCanvasProps, "text" | "streaming">): void;
+  set(options: Omit<AgentCanvasProps, "text" | "streaming" | "markdown">): void;
   unmount(): void;
 };
 ```
@@ -243,7 +243,7 @@ A block is a sheet that lies on the page: its own surface, a hairline, a soft sh
 
 Figures are large and tabular. A chart has a light grid, a legend from two series on, and a reading line for mouse, touch and arrow keys; its table is one click away. Colour carries meaning (better, worse, warning) or tells series apart, never decoration.
 
-While a reply streams, a block appears once its opening tag is complete and fills as its content arrives. Until then its place is held by a quiet surface of about the final height; a tag is never visible. The same holds for a chart that uses a value declared further down. New blocks fade in, and not at all under `prefers-reduced-motion`. A block that is there does not move because of what follows inside it.
+While a reply streams, a block appears once its opening tag is complete and fills as its content arrives. Until then its place is held by a quiet surface of about the final height; a tag is never visible. The same holds for a chart that uses a value declared further down, and for figures or controls side by side, which appear together because they share the width. New blocks fade in, and not at all under `prefers-reduced-motion`. A block that is there does not move because of what follows inside it.
 
 The width is the container's, by container query. At 320 px everything is one column.
 
