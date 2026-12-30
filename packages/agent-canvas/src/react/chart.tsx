@@ -55,16 +55,6 @@ export function Chart({ node }: { node: ChartNode }): ReactElement {
   return (
     <Sheet kind="chart" title={node.title}>
       <div className="ac-chart" ref={ref}>
-        {names.length > 1 && !asTable && (
-          <ul className="ac-legend">
-            {names.map((name, i) => (
-              <li key={i}>
-                <i data-kind={node.kind} style={colour(i)} />
-                {name}
-              </li>
-            ))}
-          </ul>
-        )}
         {asTable ? (
           <Figures {...drawn} />
         ) : lies ? (
@@ -73,6 +63,16 @@ export function Chart({ node }: { node: ChartNode }): ReactElement {
           <Plot {...drawn} slot={slot} every={Math.ceil(label / slot)} />
         )}
         <div className="ac-chart-foot">
+          {names.length > 1 && !asTable && (
+            <ul className="ac-legend">
+              {names.map((name, i) => (
+                <li key={i}>
+                  <i data-kind={node.kind} style={colour(i)} />
+                  {name}
+                </li>
+              ))}
+            </ul>
+          )}
           {!asTable && <span className="ac-quiet ac-axis">{node.xLabel}</span>}
           <button type="button" className="ac-link" onClick={() => setAsTable(!asTable)}>
             {asTable ? words.chart : words.table}

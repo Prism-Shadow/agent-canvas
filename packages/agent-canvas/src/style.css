@@ -152,7 +152,7 @@
   background: color-mix(in srgb, var(--_sunken) 60%, transparent);
 }
 .ac-held[data-block="chart"] {
-  height: 236px;
+  height: 240px;
 }
 .ac-held[data-block="stat"] {
   height: 76px;
@@ -523,8 +523,8 @@
 .ac-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 0 0 12px;
+  gap: 0 16px;
+  margin: 0;
   padding: 0;
   list-style: none;
   font-size: 0.8667em;
