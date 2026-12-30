@@ -31,10 +31,12 @@ jobs:
       - run: pnpm test
       # What npm would publish, installed into an empty project outside the workspace.
       - run: pnpm check:package
-      # The oldest Node the package says it supports. pnpm itself needs a newer one.
+      # The oldest React and Node the package says it supports. pnpm itself needs a newer Node.
+      - name: Install React 18
+        run: pnpm --dir packages/agent-canvas add --save-dev react@18 react-dom@18
       - uses: actions/setup-node@v7
         with:
           node-version: 20
-      - name: Test on Node 20
+      - name: Test with React 18 on Node 20
         working-directory: packages/agent-canvas
         run: node node_modules/vitest/vitest.mjs run --passWithNoTests

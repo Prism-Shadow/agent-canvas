@@ -2,12 +2,13 @@
  * A line or bar chart. The plot is laid out in percent, so it needs no measuring to be right; its
  * width only decides how many labels fit and whether bars lie down to make room for long names.
  */
-import { useLayoutEffect, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement, RefObject } from "react";
 import { formatFigure } from "../index.js";
 import type { ChartNode, Series } from "../types.js";
 import { widthOf } from "./controls.js";
 import { useHost } from "./host.js";
+import { CardFigures, pastSeries } from "./past.js";
 import { heightOf, pathOf, placeOf, plainScale, pointAt, scaleOf } from "./scale.js";
 import type { Scale } from "./scale.js";
 import { Sheet } from "./sheet.js";
@@ -42,6 +43,7 @@ interface Drawn {
 export function Chart({ node }: { node: ChartNode }): ReactElement {
   const { lang, words } = useHost();
   const [ref, width] = useWidth();
+  const past = pastSeries(node, useContext(CardFigures));
   const [asTable, setAsTable] = useState(false);
   const names = node.series.map((each, i) => each.name ?? words.series(i + 1));
   const drawn: Drawn = {
@@ -54,7 +56,7 @@ export function Chart({ node }: { node: ChartNode }): ReactElement {
   const lies = node.kind === "bar" && label > slot && node.x.length <= 15;
   return (
     <Sheet kind="chart" title={node.title}>
-      <div className="ac-chart" ref={ref}>
+      <div className="ac-chart" data-past={past} ref={ref}>
         {asTable ? (
           <Figures {...drawn} />
         ) : lies ? (

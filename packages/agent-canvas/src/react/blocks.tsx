@@ -7,6 +7,7 @@ import { Chart } from "./chart.js";
 import { Choice, Form, Input, Slider } from "./controls.js";
 import { InSheet, useHost } from "./host.js";
 import { ArrowIcon, ChevronIcon, ToneIcon } from "./icons.js";
+import { CardFigures, figuresIn } from "./past.js";
 import { Sheet } from "./sheet.js";
 
 export function Blocks({ nodes }: { nodes: readonly Node[] }): ReactNode {
@@ -33,7 +34,9 @@ function Block({ node }: { node: Node }): ReactNode {
           subtitle={node.subtitle}
           foot={evidence === "" ? undefined : <span className="ac-quiet">{evidence}</span>}
         >
-          <Blocks nodes={node.children} />
+          <CardFigures.Provider value={figuresIn(node.children)}>
+            <Blocks nodes={node.children} />
+          </CardFigures.Provider>
         </Sheet>
       );
     }

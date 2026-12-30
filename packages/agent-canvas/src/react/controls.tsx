@@ -6,6 +6,7 @@
  */
 import { createContext, useContext, useId, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
+import { splitUnit } from "../figure.js";
 import { formAnswer, formatFigure } from "../index.js";
 import type { ChoiceNode, FormNode, InputNode, Option, SliderNode } from "../types.js";
 import { useHost } from "./host.js";
@@ -59,13 +60,15 @@ export function Slider({ node }: { node: SliderNode }): ReactElement {
 export function Input({ node }: { node: InputNode }): ReactElement {
   const { change } = useHost();
   const id = useId();
-  const { name, label, kind, value, placeholder, unit } = node;
+  const { name, label, kind, value, placeholder } = node;
+  const [before, after] = splitUnit(node.unit);
   // What is being typed stays as typed ("1.", an unfinished syllable) while the value follows.
   const [typed, setTyped] = useState<string | null>(null);
   return (
     <div className="ac-field">
       {label !== undefined && <label htmlFor={id}>{label}</label>}
       <div className="ac-box">
+        {before !== "" && <span className="ac-quiet">{before}</span>}
         <input
           id={id}
           type={kind}
@@ -81,7 +84,7 @@ export function Input({ node }: { node: InputNode }): ReactElement {
           }}
           onBlur={() => setTyped(null)}
         />
-        {unit !== undefined && <span className="ac-quiet">{unit}</span>}
+        {after !== "" && <span className="ac-quiet">{after}</span>}
       </div>
     </div>
   );
@@ -91,14 +94,24 @@ export function Input({ node }: { node: InputNode }): ReactElement {
 export const widthOf = (text: string) =>
   [...text].reduce((sum, char) => sum + (char.codePointAt(0)! > 0x2e7f ? 2 : 1), 0);
 
-/** The shape of a choice follows from its options: a bar for a few short ones, a menu for many. */
-export function shapeOf(node: ChoiceNode): "bar" | "list" | "menu" {
+/**
+ * The shape of a choice follows from its options: a bar for a few short ones, a menu for many. A
+ * form has no bars, so that its questions look alike.
+ */
+export function shapeOf(node: ChoiceNode, inForm: boolean): "bar" | "list" | "menu" {
   const { options, multiple, ask } = node;
   const plain = options.every((option) => option.description === undefined);
   const width = options.reduce((sum, option) => sum + widthOf(option.label), 0);
   if (multiple || !plain) return "list";
   if (!ask && options.length > 7) return "menu";
-  return !ask && options.length <= 4 && width <= 32 ? "bar" : "list";
+  return !ask && !inForm && options.length <= 4 && width <= 32 ? "bar" : "list";
+}
+
+/** How many options stand side by side when there is room. */
+function columnsOf(options: readonly Option[]): 1 | 2 | 3 {
+  if (options.some((option) => option.description !== undefined)) return 1;
+  const longest = Math.max(...options.map((option) => widthOf(option.label)));
+  return longest <= 20 ? 3 : longest <= 32 ? 2 : 1;
 }
 
 export function Choice({ node }: { node: ChoiceNode }): ReactElement {
@@ -107,10 +120,7 @@ export function Choice({ node }: { node: ChoiceNode }): ReactElement {
   const closedForm = useClosed();
   const { name, label, options, multiple, ask, value } = node;
   const disabled = closedForm || (ask && say === undefined);
-  const shape = shapeOf(node);
-  const short =
-    options.length > 3 &&
-    options.every((each) => each.description === undefined && widthOf(each.label) <= 20);
+  const shape = shapeOf(node, useContext(InForm));
   const picked = Array.isArray(value) ? value : value === null ? [] : [value];
 
   if (shape === "menu") {
@@ -155,7 +165,10 @@ export function Choice({ node }: { node: ChoiceNode }): ReactElement {
   return (
     <fieldset className="ac-field" disabled={disabled}>
       {label !== undefined && <legend>{label}</legend>}
-      <div className={shape === "bar" ? "ac-segments" : "ac-list"} data-short={short || undefined}>
+      <div
+        className={shape === "bar" ? "ac-segments" : "ac-list"}
+        data-columns={columnsOf(options)}
+      >
         {options.map((option, i) => {
           const on = picked.includes(option.value);
           const content = (

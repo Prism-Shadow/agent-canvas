@@ -55,6 +55,17 @@
 
 <Chart kind="bar" title="Sales by region" format="usd" xLabel="Quarter" x={["Q1", "Q2", "Q3", "Q4"]} series={[{name: "North", values: [42000, 51000, 48000, 63000]}, {name: "South", values: [31000, 29000, 36000, 41000]}, {name: "West", values: [18000, 24000, 27000, 25000]}]} />
 
+# Bar chart of before and now
+
+<Card title="Exam results">
+<Row>
+<Stat label="Maths" value={85} from={72} />
+<Stat label="English" value={90} from={93} />
+<Stat label="Physics" value={78} from={65} />
+</Row>
+<Chart kind="bar" x={["Maths", "English", "Physics"]} series={[{name: "Final", values: [85, 90, 78]}, {name: "Midterm", values: [72, 93, 65]}]} />
+</Card>
+
 # Bar chart with long names
 
 <Chart kind="bar" title="Where visitors go on" format="ratio" x={["Visit to product view", "Product view to cart", "Cart to checkout", "Checkout to order"]} series={[{name: "Next step", values: [0.129, 0.185, 0.557, 0.8]}]} />

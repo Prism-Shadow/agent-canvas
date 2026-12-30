@@ -29,6 +29,8 @@
   --_chart-4: var(--ac-chart-4, light-dark(#f2a600, #d28e05));
   --_chart-5: var(--ac-chart-5, light-dark(#ee7fac, #e24d8b));
   --_chart-6: var(--ac-chart-6, light-dark(#008a17, #0aac23));
+  --_chart-past: var(--ac-chart-past, light-dark(#8c8c95, #7d7d86));
+  --_chart-now: var(--_chart-1);
 }
 .agent-canvas {
   color: var(--_text);
@@ -478,9 +480,12 @@
   display: grid;
   gap: 8px;
 }
-/* Many short options stand in columns, so that a form stays short. */
-.ac-list[data-short] {
+/* As many columns as the longest option leaves room for. */
+.ac-list[data-columns="3"] {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 176px), 1fr));
+}
+.ac-list[data-columns="2"] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
 }
 .ac-list > .ac-option {
   width: 100%;
@@ -712,6 +717,14 @@
 }
 .ac-names > [data-end="right"] {
   translate: -100% 0;
+}
+/* Of the same thing before and now, before is the quiet one. */
+.ac-chart[data-past="0"] {
+  --_chart-1: var(--_chart-past);
+  --_chart-2: var(--_chart-now);
+}
+.ac-chart[data-past="1"] {
+  --_chart-2: var(--_chart-past);
 }
 .ac-chart-foot {
   display: grid;

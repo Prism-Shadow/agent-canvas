@@ -9,6 +9,7 @@
  * - No tag is ever visible, whatever part of the reply has arrived.
  * - Figures side by side appear together, so none moves when the next one arrives.
  * - A slider keeps a value between two of its steps until the reader moves it.
+ * - A currency sign stands before a field, as it does before a figure.
  * - A link goes to the host when it wants it.
  * - A chart is read with the arrow keys and opens into a table.
  */
@@ -149,6 +150,12 @@ it("shows a value between two steps as it is, and moves in steps", () => {
   enter(slider, "78");
   expect(slider.value).toBe("80");
   expect(find("output").textContent).toBe("80");
+});
+
+it("puts a currency sign before the field", () => {
+  draw({ text: `<Input label="Bill" name="bill" type="number" value={120} unit="$" />` });
+  expect(find("input").previousElementSibling!.textContent).toBe("$");
+  expect(find("input").nextElementSibling).toBeNull();
 });
 
 it("hands a link to a host that wants it", () => {

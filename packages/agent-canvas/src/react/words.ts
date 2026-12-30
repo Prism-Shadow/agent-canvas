@@ -17,7 +17,7 @@ export type Words = typeof EN;
 const ZH: Words = {
   source: "来源",
   asOf: (date) => `截至 ${date}`,
-  from: (figure) => `原为 ${figure}`,
+  from: (figure) => `之前 ${figure}`,
   points: "个百分点",
   send: "发送",
   choose: "请选择",
