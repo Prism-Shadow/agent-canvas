@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { AgentCanvas } from "@prismshadow/agent-canvas/react";
 import "@prismshadow/agent-canvas/style.css";
-import reply from "./replies/trip.md?raw";
+import reply from "./replies/gift.json";
 import { play } from "./stream.js";
 
 function App() {
@@ -21,7 +21,7 @@ function App() {
 
   return (
     <>
-      <p className="said">Plan three days in Kyoto for two, about $1,000 without flights.</p>
+      <p className="said">{reply.question}</p>
       <AgentCanvas text={text} streaming={streaming} active={answer === null} onSay={setDraft} />
       {answer !== null && <p className="said">{answer}</p>}
       <form

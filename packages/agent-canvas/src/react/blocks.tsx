@@ -129,9 +129,12 @@ function Held({
   );
 }
 
+const SMALL = new Set<Node["type"]>(["stat", "slider", "input", "choice", "pending"]);
+
 /**
- * Cards side by side stay cards; anything else in a row shares one sheet. Figures share the width
- * evenly, so they are shown once all of them are there: with each one more, the others would move.
+ * Cards side by side stay cards; anything else in a row shares one sheet. Figures and controls
+ * share the width evenly, so they are shown once all of them are there: with each one more, the
+ * others would move.
  */
 function Row({ node }: { node: RowNode }): ReactNode {
   const inSheet = useContext(InSheet);
@@ -139,7 +142,8 @@ function Row({ node }: { node: RowNode }): ReactNode {
   const { streaming } = useHost();
   const arriving = streaming && open;
   const figures = children.every(({ type }) => type === "stat" || type === "pending");
-  if (arriving && figures) return <Held kind="row" block="stat" />;
+  const small = children.every(({ type }) => SMALL.has(type));
+  if (arriving && small) return <Held kind="row" block="stat" />;
   const cells = (
     <div
       className="ac-row"

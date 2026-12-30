@@ -33,6 +33,13 @@ export function scaleOf(node: Pick<ChartNode, "kind" | "series">): Scale {
   return { low: ticks[0]!, high: ticks.at(-1)!, ticks };
 }
 
+/** The range of bars from zero up that carry their figures: the longest fills the plot. */
+export const plainScale = (values: readonly (number | null)[]): Scale => ({
+  low: 0,
+  high: Math.max(0, ...values.map((value) => value ?? 0)) || 1,
+  ticks: [0],
+});
+
 /** How far up a figure stands, in percent. */
 export const heightOf = (value: number, { low, high }: Pick<Scale, "low" | "high">) =>
   ((value - low) / (high - low)) * 100;

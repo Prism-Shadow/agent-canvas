@@ -100,6 +100,9 @@ export function Choice({ node }: { node: ChoiceNode }): ReactElement {
   const { name, label, options, multiple, ask, value } = node;
   const disabled = closedForm || (ask && say === undefined);
   const shape = shapeOf(node);
+  const short =
+    options.length > 3 &&
+    options.every((each) => each.description === undefined && widthOf(each.label) <= 20);
   const picked = Array.isArray(value) ? value : value === null ? [] : [value];
 
   if (shape === "menu") {
@@ -143,7 +146,7 @@ export function Choice({ node }: { node: ChoiceNode }): ReactElement {
   return (
     <fieldset className="ac-field" disabled={disabled}>
       {label !== undefined && <legend>{label}</legend>}
-      <div className={shape === "bar" ? "ac-segments" : "ac-list"}>
+      <div className={shape === "bar" ? "ac-segments" : "ac-list"} data-short={short || undefined}>
         {options.map((option, i) => {
           const on = picked.includes(option.value);
           const content = (

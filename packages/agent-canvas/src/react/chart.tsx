@@ -8,7 +8,7 @@ import { formatFigure } from "../index.js";
 import type { ChartNode, Series } from "../types.js";
 import { widthOf } from "./controls.js";
 import { useHost } from "./host.js";
-import { heightOf, pathOf, placeOf, pointAt, scaleOf } from "./scale.js";
+import { heightOf, pathOf, placeOf, plainScale, pointAt, scaleOf } from "./scale.js";
 import type { Scale } from "./scale.js";
 import { Sheet } from "./sheet.js";
 
@@ -110,7 +110,6 @@ function Plot({
   const [at, setAt] = useState<number | null>(null);
   const { x, series, kind, title } = node;
   const n = x.length;
-  const scale = scaleOf(node);
   const place = (i: number) => placeOf(i, n, kind);
   // A few single bars carry their figures themselves; then no axis is needed.
   const first = series[0];
@@ -118,6 +117,7 @@ function Plot({
     kind === "bar" &&
     series.length === 1 &&
     first!.values.every((v) => v === null || (v >= 0 && widthOf(figure(v)) * CHAR + 6 < slot));
+  const scale = capped ? plainScale(first!.values) : scaleOf(node);
 
   const read = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();

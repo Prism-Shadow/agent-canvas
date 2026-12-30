@@ -1,5 +1,10 @@
+export interface Recording {
+  question: string;
+  /** Milliseconds since the first piece, and its text. */
+  pieces: (string | number)[][];
+}
 export function play(
-  text: string,
+  recording: Recording,
   show: (text: string, streaming: boolean) => void,
-  options?: { size?: number; everyMs?: number },
+  speed?: number,
 ): Promise<void>;

@@ -3,13 +3,13 @@ import { mount } from "@prismshadow/agent-canvas/dom";
 import "@prismshadow/agent-canvas/style.css";
 import { play } from "./stream.js";
 
-// ?reply=trip-zh plays another of the files in ./replies.
-const replies = import.meta.glob("./replies/*.md", { query: "?raw", import: "default" });
-const name = new URLSearchParams(location.search).get("reply") ?? "savings";
-const reply = await replies[`./replies/${name}.md`]();
+// ?reply=bill plays another of the recordings in ./replies.
+const replies = import.meta.glob("./replies/*.json", { import: "default" });
+const name = new URLSearchParams(location.search).get("reply") ?? "signups";
+const recording = await replies[`./replies/${name}.json`]();
+document.querySelector("#question").textContent = recording.question;
 
 const canvas = mount(document.querySelector("#reply"), {
   lang: name.endsWith("-zh") ? "zh" : "en",
-  onSay: (answer) => alert(answer),
 });
-void play(reply, canvas.update);
+void play(recording, canvas.update);
