@@ -1,7 +1,13 @@
 import { copyFile } from "node:fs/promises";
 import { defineConfig } from "tsup";
 
-const common = { format: "esm", target: "es2022", dts: true, sourcemap: true } as const;
+const common = {
+  format: "esm",
+  target: "es2022",
+  tsconfig: "tsconfig.react.json",
+  dts: true,
+  sourcemap: true,
+} as const;
 
 export default defineConfig([
   {

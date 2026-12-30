@@ -2,7 +2,7 @@
 import { useContext } from "react";
 import type { ReactNode } from "react";
 import { formatFigure } from "../index.js";
-import type { Node, PendingNode, RowNode, StatNode, StepNode } from "../types.js";
+import type { Node, RowNode, StatNode, StepNode } from "../types.js";
 import { Chart } from "./chart.js";
 import { Choice, Form, Input, Slider } from "./controls.js";
 import { InSheet, useHost } from "./host.js";
@@ -19,7 +19,7 @@ function Block({ node }: { node: Node }): ReactNode {
     case "markdown":
       return <Markdown text={node.text} streaming={streaming && node.open} />;
     case "pending":
-      return <Pending node={node} />;
+      return <Held kind="pending" block={node.block.toLowerCase()} />;
     case "card": {
       const { source, asOf } = node;
       const evidence = [
@@ -112,29 +112,41 @@ function Block({ node }: { node: Node }): ReactNode {
   }
 }
 
-/** Holds the place of a block whose opening tag is still arriving, at about the height it will have. */
-function Pending({ node }: { node: PendingNode }): ReactNode {
+/** Holds the place of a block that is still arriving, at about the height it will have. */
+function Held({ kind, block }: { kind: string; block: string }): ReactNode {
   return (
-    <Sheet kind="pending">
-      <div className="ac-held" data-block={node.block.toLowerCase()} />
+    <Sheet kind={kind}>
+      <div className="ac-held" data-block={block} />
     </Sheet>
   );
 }
 
-/** Cards side by side stay cards; anything else in a row shares one sheet. */
+/**
+ * Cards side by side stay cards; anything else in a row shares one sheet. Figures share the width
+ * evenly, so they are shown once all of them are there: with each one more, the others would move.
+ */
 function Row({ node }: { node: RowNode }): ReactNode {
   const inSheet = useContext(InSheet);
-  const figures = node.children.every((child) => child.type === "stat" || child.type === "pending");
+  const { children, open } = node;
+  const { streaming } = useHost();
+  const arriving = streaming && open;
+  const figures = children.every(({ type }) => type === "stat" || type === "pending");
+  if (arriving && figures) return <Held kind="row" block="stat" />;
   const cells = (
-    <div className="ac-row" data-figures={figures || undefined} data-count={node.children.length}>
-      {node.children.map((child) => (
+    <div
+      className="ac-row"
+      data-figures={figures || undefined}
+      data-count={children.length}
+      data-open={arriving || undefined}
+    >
+      {children.map((child) => (
         <div key={child.id} className="ac-cell">
           <Block node={child} />
         </div>
       ))}
     </div>
   );
-  const sheets = !inSheet && node.children.some((child) => child.type === "card");
+  const sheets = !inSheet && children.some(({ type }) => type === "card");
   return sheets ? cells : <Sheet kind="row">{cells}</Sheet>;
 }
 

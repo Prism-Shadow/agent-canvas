@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { AgentCanvas } from "../react/index.js";
 import type { AgentCanvasProps } from "../react/index.js";
 
-export type MountOptions = Omit<AgentCanvasProps, "text" | "streaming">;
+export type MountOptions = Omit<AgentCanvasProps, "text" | "streaming" | "markdown">;
 
 export interface Mounted {
   /** The reply so far. `streaming` says that more follows. */

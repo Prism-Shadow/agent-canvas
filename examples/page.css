@@ -27,10 +27,14 @@ main {
 .said {
   width: fit-content;
   max-width: 80%;
-  margin: 0 0 28px auto;
+  margin: 28px 0 28px auto;
   padding: 10px 16px;
   border-radius: 16px;
   background: light-dark(#eaeaee, #2b2b30);
+  white-space: pre-line;
+}
+.said:first-child {
+  margin-top: 0;
 }
 .composer {
   position: fixed;
@@ -53,6 +57,14 @@ main {
   color: inherit;
   font: inherit;
   resize: none;
+}
+.composer > button {
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: light-dark(#1c1c1f, #ededf0);
+  color: light-dark(#fff, #161618);
+  font: inherit;
 }
 .wide {
   max-width: 1080px;

@@ -73,7 +73,7 @@ export function Chart({ node }: { node: ChartNode }): ReactElement {
           <Plot {...drawn} slot={slot} every={Math.ceil(label / slot)} />
         )}
         <div className="ac-chart-foot">
-          <span className="ac-quiet">{asTable ? "" : node.xLabel}</span>
+          {!asTable && <span className="ac-quiet ac-axis">{node.xLabel}</span>}
           <button type="button" className="ac-link" onClick={() => setAsTable(!asTable)}>
             {asTable ? words.chart : words.table}
           </button>
@@ -302,7 +302,7 @@ function LyingBars({ node, figure }: Drawn): ReactElement {
     <dl className="ac-lying">
       {node.x.map((name, i) => (
         <div key={i}>
-          <dt>{name}</dt>
+          <dt style={{ gridRow: `1 / span ${node.series.length}` }}>{name}</dt>
           {node.series.map((each, s) => {
             const value = each.values[i] ?? null;
             const end = value === null ? zero : heightOf(value, scale);
