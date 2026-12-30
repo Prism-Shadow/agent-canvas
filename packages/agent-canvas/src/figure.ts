@@ -62,8 +62,8 @@ export function formatFigure(
   return withUnit(format === "percent" || format === "ratio" ? `${written}%` : written, unit);
 }
 
-/** "3 days", "20°C", "3天": a word is set apart, a sign and a Chinese unit are not. */
+/** "3 days", "3 天", "20°C": a word is set apart, a sign is not. */
 export function withUnit(text: string, unit: string | undefined): string {
   if (unit === undefined) return text;
-  return /^[\p{Script=Latin}\p{Script=Greek}]/u.test(unit) ? `${text} ${unit}` : `${text}${unit}`;
+  return /^\p{L}/u.test(unit) ? `${text} ${unit}` : `${text}${unit}`;
 }
