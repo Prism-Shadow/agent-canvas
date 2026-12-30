@@ -1,7 +1,7 @@
 import { copyFile } from "node:fs/promises";
 import { defineConfig } from "tsup";
 
-const common = {
+const library = {
   format: "esm",
   target: "es2022",
   tsconfig: "tsconfig.react.json",
@@ -11,7 +11,7 @@ const common = {
 
 export default defineConfig([
   {
-    ...common,
+    ...library,
     entry: { index: "src/index.ts", react: "src/react/index.ts" },
     // Runs in Node and in browsers: nothing of either is resolved or injected.
     platform: "neutral",
@@ -19,7 +19,7 @@ export default defineConfig([
     onSuccess: () => copyFile("src/style.css", "dist/style.css"),
   },
   {
-    ...common,
+    ...library,
     // For a page without a build of its own: one file with everything in it, React included.
     entry: { dom: "src/dom/index.tsx" },
     platform: "browser",
@@ -27,5 +27,11 @@ export default defineConfig([
     minify: true,
     splitting: false,
     define: { "process.env.NODE_ENV": '"production"' },
+  },
+  {
+    entry: ["src/cli.ts"],
+    format: ["esm"],
+    target: "node20",
+    platform: "node",
   },
 ]);

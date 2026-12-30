@@ -183,6 +183,7 @@ describe("check", () => {
         "6 error -: there is no block <Metric>; there are Card, Row, Stat, Chart, Steps, Step, Callout, Details, Slider, Input, Choice, Form, State",
         "7 warning Chart: \`type\` has no effect; it takes kind, title, x, series, xLabel, format, unit, show",
         "8 warning Card: \`{rent +}\` is shown as text: it ends too early",
+        "8 error -: in the text of a block, nothing is called \`missing\`; declare it with a control or <State missing={…} />, or put text in quotes",
         "10 error Callout: it is never closed; write </Callout> where it ends",
         "10 warning Callout: \`tone\` is one of info, success, warning, danger",
       ]

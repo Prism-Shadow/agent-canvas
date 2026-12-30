@@ -32,8 +32,12 @@
     },
     "./style.css": "./dist/style.css"
   },
+  "bin": {
+    "agent-canvas": "./dist/cli.js"
+  },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "scripts": {
     "build": "tsup",

@@ -6,6 +6,7 @@
 
     - 断桥 → 白堤 → 平湖秋月
     - 晚饭在湖滨
+
   </Step>
   <Step title="灵隐寺" time="第二天">早上七点半前到，人少。</Step>
   <Step title="龙井村" time="第三天">中午返程。</Step>

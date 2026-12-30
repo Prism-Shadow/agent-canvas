@@ -1,0 +1,73 @@
+# A tag `v<version>` on main publishes the package. It does nothing until a maintainer has set up
+# npm and turned it on with the repository variable NPM_RELEASES; see CONTRIBUTING.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.NPM_RELEASES == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag is on main and names the version
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          mkdir release
+          node scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > release/notes.md
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint && pnpm typecheck && pnpm test && pnpm check:package
+      - run: pnpm --dir packages/agent-canvas pack --out "$GITHUB_WORKSPACE/release/package.tgz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+
+  # Only this job can publish, and it runs nothing but npm.
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - run: npm publish ./package.tgz --access public
+
+  github:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - run: gh release create "$GITHUB_REF_NAME" package.tgz --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

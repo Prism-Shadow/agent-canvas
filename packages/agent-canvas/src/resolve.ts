@@ -5,7 +5,7 @@
 import { Evaluator, toNumber, toText } from "./evaluate.js";
 import type { Expression } from "./expression.js";
 import { UNKNOWN, withUnit } from "./figure.js";
-import type { Block, Item, Tree } from "./parse.js";
+import type { Block, Item, Text, Tree } from "./parse.js";
 import type {
   ChartNode,
   ChoiceNode,
@@ -183,7 +183,7 @@ class Resolver {
     }
     if (item.type === "text") {
       const text = item.parts
-        .map((part) => (typeof part === "string" ? part : this.inText(part)))
+        .map((part) => (typeof part === "string" ? part : this.inText(item, part)))
         .join("");
       if (text.trim() !== "") nodes.push({ type: "markdown", id, open: item.open, text });
       return;
@@ -213,8 +213,9 @@ class Resolver {
     else this.asText(nodes, item, read);
   }
 
-  private inText(expression: Expression): string {
+  private inText(text: Text, expression: Expression): string {
     const { value, problem } = this.evaluator.run(expression);
+    if (problem !== undefined) this.report(text, `in the text of a block, ${problem}`);
     return value === null && problem !== undefined ? UNKNOWN : toText(value);
   }
 
