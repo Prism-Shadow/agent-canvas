@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability / 安全漏洞
+    url: https://github.com/Prism-Shadow/agent-canvas/security/advisories/new
+    about: Report privately, never in a public issue. / 请私下报告，不要公开发 issue。
+  - name: Questions and usage help / 使用问题
+    url: https://discord.gg/eFHKqqcU3D
+    about: Ask on Discord; the issue tracker is for defects and proposals. / 请在 Discord 提问。
