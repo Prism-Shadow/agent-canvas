@@ -98,7 +98,7 @@ To see it move, run `pnpm install && pnpm build && pnpm --dir examples dev`.
 | `integrations/`         | ready-made plugins for harnesses                                                   |
 | `examples/`             | pages that play a recorded reply, with no model and no key                         |
 
-`integrations/` arrives with its own pull request.
+The first of them is for PenguinHarness: [`integrations/penguin`](integrations/penguin).
 
 ## Contributing
 

@@ -98,7 +98,7 @@ console.log(check(reply));
 | `integrations/`         | 面向各个 harness 的现成插件                              |
 | `examples/`             | 播放录制回复的示例页，不需要模型和密钥                   |
 
-`integrations/` 随它自己的 PR 加入。
+目前有 PenguinHarness 的插件：[`integrations/penguin`](integrations/penguin)。
 
 ## 参与贡献
 

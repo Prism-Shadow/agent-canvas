@@ -1,0 +1,24 @@
+/* The app's theme, whichever is on, as AgentCanvas's variables. */
+.agent-canvas {
+  --ac-font: var(--ui-font-sans);
+  --ac-font-mono: var(--ui-font-mono);
+  --ac-text: var(--ui-fg);
+  --ac-muted: var(--ui-fg-muted);
+  --ac-surface: var(--ui-surface);
+  --ac-sunken: var(--ui-inset);
+  --ac-line: var(--ui-line);
+  --ac-accent: var(--ui-accent);
+  --ac-on-accent: var(--ui-accent-fg);
+  --ac-info: var(--ui-tone-info-fg);
+  --ac-good: var(--ui-tone-success-fg);
+  --ac-warn: var(--ui-tone-attention-fg);
+  --ac-bad: var(--ui-tone-danger-fg);
+  --ac-radius: var(--ui-radius-lg);
+  --ac-shadow: var(--ui-shadow-raised);
+  --ac-chart-1: var(--ui-chart-1);
+  --ac-chart-2: var(--ui-chart-2);
+  --ac-chart-3: var(--ui-chart-3);
+  --ac-chart-4: var(--ui-chart-4);
+  --ac-chart-5: var(--ui-chart-5);
+  --ac-chart-6: var(--ui-chart-6);
+}
