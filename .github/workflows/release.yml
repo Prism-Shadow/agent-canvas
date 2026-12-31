@@ -1,4 +1,4 @@
-# A tag `v<version>` on main publishes the package. It does nothing until a maintainer has set up
+# A tag `v<version>` on main publishes both packages under that version. It does nothing until a maintainer has set up
 # npm and turned it on with the repository variable NPM_RELEASES; see CONTRIBUTING.md.
 name: Release
 
@@ -34,7 +34,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm lint && pnpm typecheck && pnpm test && pnpm check:package
-      - run: pnpm --dir packages/agent-canvas pack --out "$GITHUB_WORKSPACE/release/package.tgz"
+      - name: Pack both packages
+        run: |
+          pnpm --dir packages/agent-canvas pack --out "$GITHUB_WORKSPACE/release/agent-canvas.tgz"
+          pnpm --dir integrations/penguin pack --out "$GITHUB_WORKSPACE/release/penguin-plugin.tgz"
       - uses: actions/upload-artifact@v7
         with:
           name: release
@@ -56,7 +59,19 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: release
-      - run: npm publish ./package.tgz --access public
+      # A tag cannot be moved, so a run that failed half way has to be able to run again: what is on
+      # npm already is left alone.
+      - name: Publish the library, then the plugin
+        run: |
+          publish() {
+            if npm view "$1@${GITHUB_REF_NAME#v}" version > /dev/null 2>&1; then
+              echo "$1 is published already"
+            else
+              npm publish "./$2" --access public
+            fi
+          }
+          publish @prismshadow/agent-canvas agent-canvas.tgz
+          publish @penguinharness/agent-canvas penguin-plugin.tgz
 
   github:
     needs: npm
@@ -67,7 +82,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: release
-      - run: gh release create "$GITHUB_REF_NAME" package.tgz --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+      - run: gh release create "$GITHUB_REF_NAME" agent-canvas.tgz penguin-plugin.tgz --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

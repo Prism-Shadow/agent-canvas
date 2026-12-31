@@ -21,6 +21,8 @@ CI 运行同样的命令。所有改动都通过 pull request 提交，合并时
 
 ## 发布
 
-仅供维护者。先在两份更新日志中写好该版本的一节，并在 `packages/agent-canvas/package.json` 中设好版本号；合并后在 `main` 上推送标签 `v<版本号>`。工作流会构建、测试、发布到 npm，并用更新日志生成 GitHub Release。
+仅供维护者。`@prismshadow/agent-canvas` 和插件 `@penguinharness/agent-canvas` 两个包用同一个版本号一起发布。先在两份更新日志中写好该版本的一节，并在 `packages/agent-canvas/package.json` 和 `integrations/penguin/package.json` 中设好版本号；合并后在 `main` 上推送标签 `v<版本号>`。工作流会构建、测试，先发布库再发布插件，并用更新日志生成 GitHub Release。如果中途失败，重新运行失败的 job 即可，已经在 npm 上的包会跳过。
 
-只有仓库变量 `NPM_RELEASES` 为 `on` 时它才运行。第一次发布前，需在本仓库建好名为 `npm` 的 environment，并在 npm 上为该包配置 trusted publishing：仓库 `Prism-Shadow/agent-canvas`，工作流 `release.yml`，环境 `npm`。
+如果 Skill 的正文自上次发布后有改动，还要提高 `integrations/penguin/tsup.config.ts` 中的 `SKILL_VERSION`（格式 `YYYY.MM.DD.N`）。只有这个版本号变大，PenguinHarness 才会向已安装该 Skill 的 Agent 提供新正文。
+
+只有仓库变量 `NPM_RELEASES` 为 `on` 时该工作流才运行。第一次发布前，需在本仓库建好名为 `npm` 的 environment，并在 npm 上为两个包分别配置 [trusted publishing](https://docs.npmjs.com/trusted-publishers)：仓库 `Prism-Shadow/agent-canvas`，工作流 `release.yml`，环境 `npm`，并允许 `npm publish`（默认不允许）。配置后需在两天内完成第一次发布。该设置位于包自己的页面上，因此 npm 上还不存在的包名可能需要先手动发布第一个版本。
