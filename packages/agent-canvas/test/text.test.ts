@@ -137,6 +137,16 @@ describe("the plain-text form", () => {
   });
 });
 
+describe("the range of a slider", () => {
+  it("has its unit once, and a currency sign on both ends", () => {
+    const slider = (unit: string): string =>
+      toText(`<Slider label="A" name="a" min={1} max={12} value={6} unit="${unit}" />`);
+    expect(slider("visits")).toBe("- **A**: 6 visits (1–12 visits)");
+    expect(slider("%")).toBe("- **A**: 6% (1–12%)");
+    expect(slider("$/h")).toBe("- **A**: $6/h ($1–$12/h)");
+  });
+});
+
 describe("its language", () => {
   it("is the one of the reply", () => {
     expect(toText('Your share.\n\n<Slider label="Tip" name="t" max={30} value={18} />')).toBe(

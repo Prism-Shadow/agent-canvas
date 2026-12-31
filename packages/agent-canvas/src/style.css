@@ -236,6 +236,9 @@
   list-style: none;
   counter-reset: ac-step;
 }
+.ac-head + .ac-steps {
+  margin-top: 12px;
+}
 .ac-steps > li {
   position: relative;
   min-height: 24px;
@@ -342,7 +345,7 @@
   color: inherit;
   font: inherit;
 }
-.agent-canvas :is(button, a, summary, .ac-area, input[type="range"]):focus-visible,
+.agent-canvas :is(button, a, summary, .ac-area):focus-visible,
 .ac-option:has(> input:focus-visible),
 .ac-box:focus-within {
   outline: 2px solid var(--_accent);
@@ -418,6 +421,20 @@
   border: 2px solid var(--_accent);
   border-radius: 50%;
   background: var(--_surface);
+}
+/* With the keyboard the ring is on the thumb: that is what moves. */
+.agent-canvas .ac-slider:focus-visible {
+  outline: none;
+}
+.ac-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--_surface),
+    0 0 0 4px var(--_accent);
+}
+.ac-slider:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--_surface),
+    0 0 0 4px var(--_accent);
 }
 .ac-box {
   display: flex;
@@ -934,6 +951,10 @@
   }
 }
 @media (forced-colors: active) {
+  /* No shadow is drawn here. */
+  .agent-canvas .ac-slider:focus-visible {
+    outline: 2px solid;
+  }
   .agent-canvas :is(.ac-bar > i, .ac-track > i, .ac-dot) {
     forced-color-adjust: none;
   }

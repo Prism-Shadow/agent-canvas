@@ -1,5 +1,5 @@
 /** A reply as Markdown without tags: for a terminal, a chat app, copy, reading aloud, a preview. */
-import { formatFigure, UNKNOWN } from "./figure.js";
+import { formatFigure, splitUnit, UNKNOWN } from "./figure.js";
 import { toText as textOf } from "./evaluate.js";
 import { parse, type Tree } from "./parse.js";
 import { resolveTree } from "./resolve.js";
@@ -216,7 +216,11 @@ class Writer {
       case "form":
         return paragraphs(bold(node.title), this.blocks(node.children, true), this.words.fill);
       case "slider": {
-        const range = `${this.figure(node.min, node)}–${this.figure(node.max, node)}`;
+        // The unit once, at the end: "1–12 visits".
+        const { unit, ...plain } = node;
+        const [sign] = splitUnit(unit);
+        const min = this.figure(node.min, { ...plain, ...(sign !== "" && { unit: sign }) });
+        const range = `${min}–${this.figure(node.max, node)}`;
         return this.line(node.label, this.figure(node.value, node) + this.words.note(range));
       }
       case "input": {
