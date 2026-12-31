@@ -391,7 +391,12 @@ class Resolver {
     if (node === undefined) {
       const { id, open } = block;
       const name = nameOf(block);
-      const base = { id, open, name, ...read.text("label") };
+      const label = read.text("label").label ?? questionIn(read);
+      if (label === undefined) {
+        const what = block.name === "Choice" ? "the question" : "what it is";
+        read.say(`\`label\` is missing; it says ${what}`);
+      }
+      const base = { id, open, name, ...(label !== undefined && { label }) };
       if (block.name === "Slider") node = this.slider(block, base, read);
       else if (block.name === "Input") node = this.input(block, base, read);
       else node = this.choice(block, base, read);
@@ -475,6 +480,12 @@ function pendingFor({ id, name, attributes }: Block | Pending): PendingNode {
 }
 
 type ControlBase = { id: string; open: boolean; name: string; label?: string };
+
+/** `ask="Which one?"`: the question, written where it is asked. */
+function questionIn(read: AttributeValues): string | undefined {
+  const { ask = "" } = read.text("ask");
+  return ["", "true", "false"].includes(ask) ? undefined : ask;
+}
 
 /** The name it was given, or one that no expression can read. */
 function nameOf(block: Block): string {

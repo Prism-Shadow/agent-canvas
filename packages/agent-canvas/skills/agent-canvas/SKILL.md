@@ -47,7 +47,7 @@ Without content, ending in `/>`:
 The reader changes these; whatever uses the `name` follows:
 
 - `<Slider label name min max step value />` `<Input label name type value placeholder unit />` type: text, number, date, time. `<Choice label name options={["A", "B"]} value multiple />`
-- One question: `<Choice ask label="Which one?" options={["A", "B"]} />` at the end of the reply. A pick is the answer.
+- One question: `<Choice ask label="Which one?" options={["A", "B"]} />` at the end of the reply, with the question in `label`. A pick is the answer.
 - Several questions: controls inside `<Form title submit="Continue">`. It has its own button.
 
 `format` and `unit` go on Stat, Chart and Slider. format: number, compact, percent for `a / b * 100` (12 is 12%), ratio for `a / b` (0.12 is 12%), or a currency such as usd. `unit` is any text: `unit="km"`. `show={condition}` goes on every block.
