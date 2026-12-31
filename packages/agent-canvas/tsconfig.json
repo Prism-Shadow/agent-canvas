@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "include": ["src"],
-  "exclude": ["src/cli.ts"]
+  "exclude": ["src/cli.ts", "src/react", "src/dom"]
 }

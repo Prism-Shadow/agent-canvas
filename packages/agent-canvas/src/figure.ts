@@ -62,8 +62,18 @@ export function formatFigure(
   return withUnit(format === "percent" || format === "ratio" ? `${written}%` : written, unit);
 }
 
-/** "3 days", "3 天", "20°C": a word is set apart, a sign is not. */
+/** What of a unit stands before the figure, and what behind: "$/h" is "$" and "/h". */
+export function splitUnit(unit = ""): [before: string, after: string] {
+  const sign = /^[$£€¥￥₩₹]/u.exec(unit)?.[0] ?? "";
+  return [sign, unit.slice(sign.length)];
+}
+
+/** "3 days", "3 天", "20°C", "$20/h": a word is set apart, a sign is not. */
 export function withUnit(text: string, unit: string | undefined): string {
-  if (unit === undefined) return text;
-  return /^\p{L}/u.test(unit) ? `${text} ${unit}` : `${text}${unit}`;
+  const [before, after] = splitUnit(unit);
+  // The minus stands before the sign. A figure with a currency of its own needs no second sign.
+  const signed = /[$£€¥￥₩₹]/u.test(text)
+    ? text
+    : text.replace(/^[−-]?/u, (minus) => minus + before);
+  return /^\p{L}/u.test(after) ? `${signed} ${after}` : `${signed}${after}`;
 }

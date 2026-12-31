@@ -98,10 +98,10 @@ describe("the plain-text form", () => {
     (name) => {
       const text = reply(name);
       for (const size of [1, 7, 40]) {
-        const stream = createTextStream({ lang: "zh" });
+        const stream = createTextStream();
         let out = "";
         for (let i = 0; i < text.length; i += size) out += stream.push(text.slice(i, i + size));
-        expect(out + stream.end()).toBe(toText(text, { lang: "zh" }));
+        expect(out + stream.end()).toBe(toText(text));
       }
     },
   );
@@ -137,9 +137,41 @@ describe("the plain-text form", () => {
   });
 });
 
+describe("the range of a slider", () => {
+  it("has its unit once, and a currency sign on both ends", () => {
+    const slider = (unit: string): string =>
+      toText(`<Slider label="A" name="a" min={1} max={12} value={6} unit="${unit}" />`);
+    expect(slider("visits")).toBe("- **A**: 6 visits (1–12 visits)");
+    expect(slider("%")).toBe("- **A**: 6% (1–12%)");
+    expect(slider("$/h")).toBe("- **A**: $6/h ($1–$12/h)");
+  });
+});
+
+describe("its language", () => {
+  it("is the one of the reply", () => {
+    expect(toText('Your share.\n\n<Slider label="Tip" name="t" max={30} value={18} />')).toBe(
+      "Your share.\n\n- **Tip**: 18 (0–30)",
+    );
+    expect(toText('每人应付。\n\n<Slider label="小费" name="t" max={30} value={18} />')).toBe(
+      "每人应付。\n\n- **小费**：18（0–30）",
+    );
+  });
+
+  it("is not Chinese for a few names in it, nor English for a few terms", () => {
+    const stat = '<Stat label="A" value={2} from={1} />';
+    expect(toText(`Try 北京 and 上海 on your next trip.\n\n${stat}`)).toContain("was 1");
+    expect(toText(`房贷按 LPR 定价，每年调整一次。\n\n${stat}`)).toContain("之前 1");
+  });
+});
+
 describe("the answer of a form", () => {
   const answer = (text: string, changed: Values, lang?: string): string =>
     formAnswer(resolve(parse(text), changed).nodes[0] as FormNode, lang);
+
+  it("adds no colon to a question", () => {
+    const text = `<Form>\n<Input label="What is it?" name="a" />\n<Input label="几个人？" name="b" />\n</Form>`;
+    expect(answer(text, { a: "A pen", b: "3 个" })).toBe("What is it? A pen\n几个人？3 个");
+  });
 
   it("has one line for each answer", () => {
     const text = `<Form>
@@ -172,6 +204,10 @@ describe("a figure", () => {
     [1_250_000, { format: "compact" }, "en", "1.3M"],
     [3, { unit: "days" }, "en", "3 days"],
     [3, { unit: "天" }, "zh", "3 天"],
+    [120, { unit: "$" }, "en", "$120"],
+    [-4.5, { unit: "€/h" }, "en", "−€4.5/h"],
+    [18.1, { unit: "¢/kWh" }, "en", "18.1¢/kWh"],
+    [120, { format: "usd", unit: "$" }, "en", "$120"],
     [0.1 + 0.2, {}, "en", "0.3"],
     [0.0012, {}, "en", "0.0012"],
     [Number.NaN, {}, "en", "—"],

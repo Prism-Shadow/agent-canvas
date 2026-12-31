@@ -4,6 +4,18 @@
 
 让 AI Agent 在文字不够用的地方用界面回答：数字、图表、步骤、选项、小计算器。模型在普通 Markdown 里写几个标签，你的应用边接收边绘制。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/shops-zh-dark.png" />
+  <img src="docs/images/shops-zh-light.png" alt="回复里的一张卡片：三家门店的营业额与变化、两个月的柱状图和一条提醒" width="640" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/bill-dark.png" />
+  <img src="docs/images/bill-light.png" alt="回复里的一张卡片：账单金额、小费与人数两个滑块，以及每人应付的金额" width="640" />
+</picture>
+
+两张图都是小模型的真实回答，问题分别是“三个门店哪家值得注意？”和“帮我做一个分摊餐费的工具”。
+
 > **早期开发中。** 尚未发布到 npm，名称仍可能调整。
 
 ## 适合谁
@@ -24,7 +36,29 @@
 
 ## 使用
 
-渲染器还在路上。没有它也能用的部分：
+**在 React 里。** 一个组件绘制整条回复，正文也在内。把目前收到的文字交给它即可。
+
+```tsx
+import { AgentCanvas } from "@prismshadow/agent-canvas/react";
+import "@prismshadow/agent-canvas/style.css";
+
+<AgentCanvas text={reply} streaming={streaming} onSay={setDraft} />;
+```
+
+读者在表单或问题里给出的回答会传给 `onSay`。你可以放进输入框，也可以直接发送。不传它时，问题不能作答，数字、图表和计算器照常可用。
+
+**在其他页面里。** 用法相同，不需要自己引入 React。
+
+```js
+import { mount } from "@prismshadow/agent-canvas/dom";
+import "@prismshadow/agent-canvas/style.css";
+
+const canvas = mount(document.querySelector("#reply"), { onSay: send });
+canvas.update(textSoFar, true); // 后面还有
+canvas.update(wholeText);
+```
+
+**没有屏幕时。** 语言核心不需要页面：
 
 ```ts
 import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
@@ -37,10 +71,10 @@ const reply = `三晚在预算之内。
 </Card>`;
 
 // 用于终端、聊天渠道、复制或朗读。
-console.log(toText(reply, { lang: "zh" }));
+console.log(toText(reply));
 
 // 回复边到达边输出，结果相同。
-const text = createTextStream({ lang: "zh" });
+const text = createTextStream();
 for (const delta of reply.match(/.{1,8}/gs)) process.stdout.write(text.push(delta));
 process.stdout.write(text.end());
 
@@ -52,6 +86,10 @@ console.log(check(reply));
 
 **教会模型这门语言**：把 `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` 放到你的 Agent 读取 Skill 的位置，或把其中 `SKILL.md` 的正文放进系统提示词。
 
+**外观**跟随 `color-scheme`。要和你的应用一致，在外层任意元素上设置变量，例如 `--ac-accent`、`--ac-surface`、`--ac-radius`，完整列表见[设计文档](docs/design.md)。
+
+想看实际效果，运行 `pnpm install && pnpm build && pnpm --dir examples dev`。
+
 ## 仓库结构
 
 | 目录                    | 内容                                                     |
@@ -60,7 +98,7 @@ console.log(check(reply));
 | `integrations/`         | 面向各个 harness 的现成插件                              |
 | `examples/`             | 播放录制回复的示例页，不需要模型和密钥                   |
 
-语言部分最先完成，其余目录随各自的 PR 加入。
+`integrations/` 随它自己的 PR 加入。
 
 ## 参与贡献
 

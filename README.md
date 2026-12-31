@@ -4,6 +4,18 @@ English | [中文](README.zh.md)
 
 Lets an AI agent answer with UI where text falls short: figures, charts, steps, choices, a small calculator. The model writes a few tags in its ordinary Markdown, and your app draws them while the reply streams.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/signups-dark.png" />
+  <img src="docs/images/signups-light.png" alt="A card in a reply: a bar chart of signups by month, and below it three figures" width="640" />
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/bill-dark.png" />
+  <img src="docs/images/bill-light.png" alt="A card in a reply: an amount, two sliders for tip and people, and the share of each person" width="640" />
+</picture>
+
+Both are recorded answers of a small model, to “How are we doing?” with six months of signups, and to “I need something to split a restaurant bill”.
+
 > **Early development.** Nothing is on npm yet, and names may still change.
 
 ## Who it is for
@@ -24,7 +36,29 @@ A reply is data. It never runs a script, brings its own HTML or loads anything f
 
 ## Use it
 
-The renderer is on its way. What works without one:
+**In React.** One component draws the whole reply, prose included. Hand it the text so far.
+
+```tsx
+import { AgentCanvas } from "@prismshadow/agent-canvas/react";
+import "@prismshadow/agent-canvas/style.css";
+
+<AgentCanvas text={reply} streaming={streaming} onSay={setDraft} />;
+```
+
+`onSay` gets what the reader answers in a form or a question. Put it into your message box, or send it. Without it, questions cannot be answered; figures, charts and calculators work all the same.
+
+**On any other page.** The same without React of your own.
+
+```js
+import { mount } from "@prismshadow/agent-canvas/dom";
+import "@prismshadow/agent-canvas/style.css";
+
+const canvas = mount(document.querySelector("#reply"), { onSay: send });
+canvas.update(textSoFar, true); // more follows
+canvas.update(wholeText);
+```
+
+**Without a screen.** The core needs no page:
 
 ```ts
 import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
@@ -52,6 +86,10 @@ console.log(check(reply));
 
 **Teach your model the language:** put `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` where your agent reads its Skills, or put the text of its `SKILL.md` in the system prompt.
 
+**The look** follows `color-scheme`. To match your app, set variables on any element around it, such as `--ac-accent`, `--ac-surface` and `--ac-radius`; [the design](docs/design.md) lists them all.
+
+To see it move, run `pnpm install && pnpm build && pnpm --dir examples dev`.
+
 ## Repository
 
 | Folder                  | What is in it                                                                      |
@@ -60,7 +98,7 @@ console.log(check(reply));
 | `integrations/`         | ready-made plugins for harnesses                                                   |
 | `examples/`             | pages that play a recorded reply, with no model and no key                         |
 
-The language comes first; the other folders arrive with their own pull requests.
+`integrations/` arrives with its own pull request.
 
 ## Contributing
 
