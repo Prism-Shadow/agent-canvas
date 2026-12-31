@@ -8,15 +8,19 @@ const bundled = {
   clean: false,
 } as const;
 
-/** The language's Skill, with the version PenguinHarness offers updates by. */
+/**
+ * The version PenguinHarness knows the Skill by: a date and a number, which it asks of every Skill
+ * it ships. Raise it with each change to the Skill's text, or no Agent is offered the new one.
+ */
+const SKILL_VERSION = "2026.12.30.1";
+
 async function copySkill(): Promise<void> {
   const from = "../../packages/agent-canvas/skills/agent-canvas";
   await cp(from, "skills/agent-canvas", { recursive: true });
-  const { version } = JSON.parse(await readFile("package.json", "utf8")) as { version: string };
   const skill = await readFile(`${from}/SKILL.md`, "utf8");
   await writeFile(
     "skills/agent-canvas/SKILL.md",
-    skill.replace("\n---\n", `\nversion: ${version}\n---\n`),
+    skill.replace("\n---\n", `\nversion: ${SKILL_VERSION}\n---\n`),
   );
 }
 
