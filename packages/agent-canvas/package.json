@@ -21,8 +21,12 @@
       "default": "./dist/index.js"
     }
   },
+  "bin": {
+    "agent-canvas": "./dist/cli.js"
+  },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "scripts": {
     "build": "tsup",

@@ -22,6 +22,36 @@ Anyone who shows a model's replies: a chat app, an agent harness, a support widg
 
 A reply is data. It never runs a script, brings its own HTML or loads anything from the network.
 
+## Use it
+
+The renderer is on its way. What works without one:
+
+```ts
+import { check, createTextStream, toText } from "@prismshadow/agent-canvas";
+
+const reply = `Three nights fit your budget.
+
+<Card title="Hotel, Kyoto">
+  <Slider label="Nights" name="nights" min={1} max={10} value={3} />
+  <Stat label="Total" value={nights * 180} format="usd" />
+</Card>`;
+
+// For a terminal, a chat channel, copy or reading aloud.
+console.log(toText(reply));
+
+// The same while the reply arrives.
+const text = createTextStream();
+for (const delta of reply.match(/.{1,8}/gs)) process.stdout.write(text.push(delta));
+process.stdout.write(text.end());
+
+// What to fix, with line numbers; empty when all is well.
+console.log(check(reply));
+```
+
+`parse` and `resolve` give the finished values of every block to a renderer of your own. `agent-canvas check <file>` does the same as `check` in a shell.
+
+**Teach your model the language:** put `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` where your agent reads its Skills, or put the text of its `SKILL.md` in the system prompt.
+
 ## Repository
 
 | Folder                  | What is in it                                                                      |

@@ -4,4 +4,5 @@
 
 ## Unreleased
 
-Nothing is released yet.
+- The language: `parse`, `resolve`, `check`, the plain-text form (`toText`, `createTextStream`), `formAnswer` and `formatFigure`.
+- The Skill that teaches it to a model, and the command `agent-canvas check <file>`.
