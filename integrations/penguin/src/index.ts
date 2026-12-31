@@ -41,7 +41,7 @@ export class AgentCanvasLibrary {}
 })
 export class AgentCanvasModule {
   @Bind("agent-canvas.plain") plain = {
-    stream: (lang?: string) => createTextStream(lang === undefined ? {} : { lang }),
+    stream: () => createTextStream(),
   };
 }
 

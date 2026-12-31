@@ -16,7 +16,9 @@ it("names in its table every module it brings, and ships what they point at", as
   expect(table.plugin.modules).toContain(of("WebAppModule.serverModules")[0]!.module);
   expect(table.browser.modules).toHaveLength(1);
   for (const skill of of("PluginLibraryModule.skills")) {
-    expect(existsSync(new URL(`${skill.path}/SKILL.md`, root))).toBe(true);
+    // PenguinHarness refuses its whole library over one Skill without such a version.
+    const text = readFileSync(new URL(`${skill.path}/SKILL.md`, root), "utf8");
+    expect(text).toMatch(/^version: \d{4}\.\d{2}\.\d{2}\.\d+$/m);
   }
   for (const card of of("PluginLibraryModule.cards")) {
     expect(existsSync(new URL(card.icon!, root))).toBe(true);
