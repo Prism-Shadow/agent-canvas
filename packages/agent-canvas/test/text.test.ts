@@ -242,6 +242,13 @@ describe("check", () => {
     `);
   });
 
+  it("names a control that does not say what it asks", () => {
+    const options = 'options={["x", "y"]}';
+    expect(check(`<Choice ask ${options} />`)).toMatchObject([{ level: "error", block: "Choice" }]);
+    expect(check(`<Choice ask="Which one?" ${options} />`)).toEqual([]);
+    expect(check('<Form><Input name="a" /></Form>')).toMatchObject([{ block: "Input" }]);
+  });
+
   it("warns of a blank line inside a tag", () => {
     expect(check('<Stat label="A"\n\n value={1} />')).toMatchObject([{ level: "warning" }]);
   });

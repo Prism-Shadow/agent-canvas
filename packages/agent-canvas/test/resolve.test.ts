@@ -138,6 +138,20 @@ describe("questions", () => {
     expect(one('<Choice name="a" options={["x"]} />')).toMatchObject({ ask: false });
   });
 
+  it("takes the question from `ask` when it has no label", () => {
+    const options = 'options={["x"]}';
+    expect(one(`<Choice ask="Which one?" ${options} />`)).toMatchObject({
+      ask: true,
+      label: "Which one?",
+    });
+    expect(one(`<Choice ask="Which?" label="Which one?" ${options} />`)).toMatchObject({
+      label: "Which one?",
+    });
+    for (const bare of ["ask", "ask={true}", 'ask="true"']) {
+      expect(one(`<Choice ${bare} ${options} />`)).not.toHaveProperty("label");
+    }
+  });
+
   it("leaves the answer to the button inside a form", () => {
     expect(one('<Form><Row><Choice ask options={["x"]} /></Row></Form>')).toMatchObject({
       children: [{ children: [{ ask: false }] }],
