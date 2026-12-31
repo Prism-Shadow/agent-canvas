@@ -10,6 +10,7 @@
  * - Figures side by side appear together, so none moves when the next one arrives.
  * - A slider keeps a value between two of its steps until the reader moves it.
  * - Its own words and figures are in the language of the reply.
+ * - A card says where its figures come from and of when they are.
  * - A currency sign stands before a field, as it does before a figure.
  * - A link goes to the host when it wants it.
  * - A chart is read with the arrow keys and opens into a table.
@@ -151,6 +152,17 @@ it("shows a value between two steps as it is, and moves in steps", () => {
   enter(slider, "78");
   expect(slider.value).toBe("80");
   expect(find("output").textContent).toBe("80");
+});
+
+it("says where a card's figures come from", () => {
+  const foot = (attributes: string, lang: string) => {
+    draw({ text: `<Card ${attributes}>Text</Card>`, lang });
+    return find("footer").textContent;
+  };
+  const both = 'source="ECB" asOf="2026-12-31"';
+  expect(foot(both, "en")).toBe("Source: ECB, as of 2026-12-31");
+  expect(foot('asOf="2026-12-31"', "en")).toBe("As of 2026-12-31");
+  expect(foot(both, "zh")).toBe("来源：ECB，截至 2026-12-31");
 });
 
 it("speaks the language of the reply, unless it is told another", () => {

@@ -22,11 +22,7 @@ function Block({ node }: { node: Node }): ReactNode {
     case "pending":
       return <Held kind="pending" block={node.block.toLowerCase()} title={node.title} />;
     case "card": {
-      const { source, asOf } = node;
-      const evidence = [
-        ...(source !== undefined ? [`${words.source}: ${source}`] : []),
-        ...(asOf !== undefined ? [words.asOf(asOf)] : []),
-      ].join(words.joined);
+      const evidence = words.evidence(node.source, node.asOf);
       return (
         <Sheet
           kind="card"

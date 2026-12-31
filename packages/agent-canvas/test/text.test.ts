@@ -137,6 +137,16 @@ describe("the plain-text form", () => {
   });
 });
 
+describe("the range of a slider", () => {
+  it("has its unit once, and a currency sign on both ends", () => {
+    const slider = (unit: string): string =>
+      toText(`<Slider label="A" name="a" min={1} max={12} value={6} unit="${unit}" />`);
+    expect(slider("visits")).toBe("- **A**: 6 visits (1–12 visits)");
+    expect(slider("%")).toBe("- **A**: 6% (1–12%)");
+    expect(slider("$/h")).toBe("- **A**: $6/h ($1–$12/h)");
+  });
+});
+
 describe("its language", () => {
   it("is the one of the reply", () => {
     expect(toText('Your share.\n\n<Slider label="Tip" name="t" max={30} value={18} />')).toBe(
@@ -230,6 +240,13 @@ describe("check", () => {
         "10 warning Callout: \`tone\` is one of info, success, warning, danger",
       ]
     `);
+  });
+
+  it("names a control that does not say what it asks", () => {
+    const options = 'options={["x", "y"]}';
+    expect(check(`<Choice ask ${options} />`)).toMatchObject([{ level: "error", block: "Choice" }]);
+    expect(check(`<Choice ask="Which one?" ${options} />`)).toEqual([]);
+    expect(check('<Form><Input name="a" /></Form>')).toMatchObject([{ block: "Input" }]);
   });
 
   it("warns of a blank line inside a tag", () => {
