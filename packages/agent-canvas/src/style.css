@@ -951,9 +951,15 @@
   }
 }
 @media (forced-colors: active) {
-  /* No shadow is drawn here. */
+  /* No shadow and no gradient is drawn here. */
   .agent-canvas .ac-slider:focus-visible {
     outline: 2px solid;
+  }
+  .ac-slider::-webkit-slider-runnable-track {
+    outline: 1px solid;
+  }
+  .ac-slider::-moz-range-track {
+    outline: 1px solid;
   }
   .agent-canvas :is(.ac-bar > i, .ac-track > i, .ac-dot) {
     forced-color-adjust: none;
