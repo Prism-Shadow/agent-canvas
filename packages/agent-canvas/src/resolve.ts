@@ -272,6 +272,11 @@ class Resolver {
         const head = { ...read.text("title"), ...read.text("submit") };
         return { type: "form", id, open, ...head, children: this.children(block) };
       }
+      case "Terminal": {
+        const { command = "" } = read.text("command");
+        if (command === "") read.say('`command` is missing; write command="…"');
+        return { type: "terminal", id, open, ...read.text("title"), command };
+      }
       case "Stat":
         return this.stat(block, read);
       case "Chart":

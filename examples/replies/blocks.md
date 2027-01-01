@@ -180,3 +180,32 @@ const total = nights * price;
 ```
 
 > Quoted from somewhere.
+
+# Terminal
+
+<Terminal title="Sign in to Acme" command="acme login" />
+
+# Terminal with a note of the host
+
+<Terminal title="Sign in to Acme" command="acme login" />
+
+# Terminal, several lines
+
+<Terminal title="Set up the deploy key" command="ssh-keygen -t ed25519 -C deploy -f ~/.ssh/deploy
+cat ~/.ssh/deploy.pub | acme keys add --name 'build box' --expires 90d --read-only --project website-production" />
+
+# Terminal with characters that nobody sees
+
+<Terminal title="List the folder" command={"ls \u202Etxt.exe\u200B"} />
+
+# Terminal in a card
+
+<Card title="Publishing" subtitle="Two steps are left">
+  The site is built and waits for your account.
+  <Terminal title="Sign in to Acme" command="acme login" />
+  <Callout tone="info">The session lasts for a week.</Callout>
+</Card>
+
+# Terminal that can only be read
+
+<Terminal title="Sign in to Acme" command="acme login" />

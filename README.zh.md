@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-让 AI Agent 在文字不够用的地方用界面回答：数字、图表、步骤、选项、小计算器。模型在普通 Markdown 里写几个标签，你的应用边接收边绘制。
+让 AI Agent 在文字不够用的地方用界面回答：数字、图表、步骤、选项、小计算器、用来登录的终端。模型在普通 Markdown 里写几个标签，你的应用边接收边绘制。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/shops-zh-dark.png" />
@@ -83,6 +83,30 @@ console.log(check(reply));
 ```
 
 `parse` 和 `resolve` 给出每个组件算好的值，供你自己的渲染器使用。在命令行中，`agent-canvas check <文件>` 与 `check` 作用相同。
+
+**由读者自己运行的命令。** 有些步骤只能由他本人完成：登录、输入密码或验证码。写下 `<Terminal title="登录 GitHub" command="gh auth login" />`，回复里就会出现一个终端。命令由你来运行，地点与你的 Agent 运行自己命令的地方相同；没有提供 `terminal` 时，读者可以复制命令。
+
+```tsx
+import type { TerminalHost } from "@prismshadow/agent-canvas/react";
+
+const terminal: TerminalHost = {
+  // 只会由读者自己的点击触发，命令与他看到的完全一致。
+  async start(command, { columns, rows }, on) {
+    const pty = await openPty(command, columns, rows); // 由你实现
+    pty.onData(on.output);
+    pty.onExit((code) => on.end({ reason: "exit", code }));
+    return {
+      command,
+      write: pty.write,
+      resize: pty.resize,
+      stop: pty.kill,
+      leave: () => {},
+    };
+  },
+};
+```
+
+他输入的内容和命令的输出都留在卡片里，由他决定是否发送。谁可以运行命令，请在服务器上再检查一次，因为页面上的请求可以伪造。接口的其余部分见[设计文档](docs/design.md)，`examples/terminal.html` 提供了一台模拟的机器可供试用。
 
 **教会模型这门语言**：把 `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` 放到你的 Agent 读取 Skill 的位置，或把其中 `SKILL.md` 的正文放进系统提示词。
 

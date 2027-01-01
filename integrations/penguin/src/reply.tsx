@@ -3,7 +3,12 @@ import { createContext, useContext, useMemo } from "react";
 import type { ReactElement } from "react";
 import { toText } from "@prismshadow/agent-canvas";
 import { AgentCanvas } from "@prismshadow/agent-canvas/react";
-import type { MarkdownProps } from "@prismshadow/agent-canvas/react";
+import type {
+  MarkdownProps,
+  TerminalEvents,
+  TerminalHost,
+  TerminalRun,
+} from "@prismshadow/agent-canvas/react";
 import look from "@prismshadow/agent-canvas/style.css";
 import { Md } from "@prismshadow/penguin-ui";
 import { keptFor } from "./kept";
@@ -13,6 +18,18 @@ import theme from "./theme.css";
 interface Arrival {
   start: number;
   at: number;
+}
+
+/** The app's own terminal for a reply: a command runs there as one of the Agent's would. */
+export interface ReplyTerminal {
+  place: string;
+  note?: string;
+  start(
+    command: string,
+    at: { key: string; columns: number; rows: number },
+    on: TerminalEvents,
+  ): Promise<TerminalRun>;
+  find(key: string, on: TerminalEvents): Promise<TerminalRun | null>;
 }
 
 /** What the app hands to whoever draws its replies (its slot `ChatModule.replyRenderers`). */
@@ -26,6 +43,8 @@ export interface ReplyBodyProps {
   canAnswer: boolean;
   /** Puts text into the message box. */
   fill: (text: string) => void;
+  /** Absent in an older app, and where the reader can run nothing. */
+  terminal?: ReplyTerminal;
 }
 
 const Reply = createContext<{ text: string; arrivals: readonly Arrival[] }>({
@@ -53,12 +72,25 @@ function Markdown({ text, streaming }: MarkdownProps): ReactElement {
   );
 }
 
+/** The app names a run by its `key`, AgentCanvas by its block. */
+const terminalFor = (terminal: ReplyTerminal): TerminalHost => ({
+  place: terminal.place,
+  ...(terminal.note === undefined ? {} : { note: terminal.note }),
+  start: (command, { block, columns, rows }, on) =>
+    terminal.start(command, { key: block, columns, rows }, on),
+  find: (block, on) => terminal.find(block, on),
+});
+
 const NONE: readonly Arrival[] = [];
 
 function Body(props: ReplyBodyProps): ReactElement {
-  const { text, streaming, arrivals = NONE, replyKey, canAnswer, fill } = props;
+  const { text, streaming, arrivals = NONE, replyKey, canAnswer, fill, terminal } = props;
   const reply = useMemo(() => ({ text, arrivals }), [text, arrivals]);
   const store = useMemo(() => (replyKey === "" ? {} : { store: keptFor(replyKey) }), [replyKey]);
+  const host = useMemo(
+    () => (terminal === undefined ? {} : { terminal: terminalFor(terminal) }),
+    [terminal],
+  );
   return (
     <Reply.Provider value={reply}>
       <style href="agent-canvas" precedence="default">
@@ -71,6 +103,7 @@ function Body(props: ReplyBodyProps): ReactElement {
         onSay={fill}
         markdown={Markdown}
         {...store}
+        {...host}
       />
     </Reply.Provider>
   );

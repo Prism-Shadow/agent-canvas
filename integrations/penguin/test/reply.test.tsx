@@ -98,3 +98,28 @@ it("puts an answer into the message box, and only where the reply can be answere
   pick(show({ text, fill, replyKey: "b" }));
   expect(fill.mock.calls.join()).toContain("Friday");
 });
+
+it("runs a command in the app's terminal when the reader says so, and not before", async () => {
+  const run = { command: "gh auth login", write() {}, resize() {}, stop() {}, leave() {} };
+  const terminal = {
+    place: "~/site",
+    note: "The home folder is read-only.",
+    start: vi.fn(async () => run),
+    find: vi.fn(async () => null),
+  };
+  const text = '<Terminal title="Sign in to GitHub" command="gh auth login" />';
+  const page = show({ text, terminal });
+  await act(async () => {});
+  expect(page.textContent).toContain("~/site");
+  expect(page.textContent).toContain("The home folder is read-only.");
+  expect(terminal.find).toHaveBeenCalledOnce();
+  expect(terminal.start).not.toHaveBeenCalled();
+  const button = [...page.querySelectorAll("button")].find((each) => each.textContent === "Run")!;
+  await act(async () => button.click());
+  const [key] = terminal.find.mock.calls[0] as unknown as [string];
+  expect(terminal.start).toHaveBeenCalledExactlyOnceWith(
+    "gh auth login",
+    { key, columns: expect.any(Number), rows: expect.any(Number) },
+    expect.any(Object),
+  );
+});

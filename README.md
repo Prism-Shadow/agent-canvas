@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-Lets an AI agent answer with UI where text falls short: figures, charts, steps, choices, a small calculator. The model writes a few tags in its ordinary Markdown, and your app draws them while the reply streams.
+Lets an AI agent answer with UI where text falls short: figures, charts, steps, choices, a small calculator, a terminal to sign in with. The model writes a few tags in its ordinary Markdown, and your app draws them while the reply streams.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/signups-dark.png" />
@@ -83,6 +83,30 @@ console.log(check(reply));
 ```
 
 `parse` and `resolve` give the finished values of every block to a renderer of your own. `agent-canvas check <file>` does the same as `check` in a shell.
+
+**A command the reader runs himself.** Some steps need him: a sign-in, a password, a code. With `<Terminal title="Sign in to GitHub" command="gh auth login" />` the reply shows a terminal. It is for you to run the command, where your agent runs its own; without `terminal` the reader gets it to copy.
+
+```tsx
+import type { TerminalHost } from "@prismshadow/agent-canvas/react";
+
+const terminal: TerminalHost = {
+  // Called only out of the reader's own click, with exactly the text he saw.
+  async start(command, { columns, rows }, on) {
+    const pty = await openPty(command, columns, rows); // yours
+    pty.onData(on.output);
+    pty.onExit((code) => on.end({ reason: "exit", code }));
+    return {
+      command,
+      write: pty.write,
+      resize: pty.resize,
+      stop: pty.kill,
+      leave: () => {},
+    };
+  },
+};
+```
+
+What he types and what is printed stays in the card until he sends it. Check again on your server who may run a command: a page can be made to say anything. [The design](docs/design.md) has the rest of the interface, and `examples/terminal.html` a pretended machine to try it on.
 
 **Teach your model the language:** put `node_modules/@prismshadow/agent-canvas/skills/agent-canvas` where your agent reads its Skills, or put the text of its `SKILL.md` in the system prompt.
 
