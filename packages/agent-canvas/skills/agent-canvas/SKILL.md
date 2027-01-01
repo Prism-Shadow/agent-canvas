@@ -1,6 +1,6 @@
 ---
 name: agent-canvas
-description: UI in a reply, written as tags in Markdown - figures, charts, steps, choices, forms, sliders. Read this before you answer when the answer has several numbers (money, statistics, before and after), a calculation the user may vary, options to choose from, a plan or a how-to with steps, or questions back to the user, and when the user asks for a small calculator or converter. Skip it for one fact, an explanation, a rewrite or code.
+description: UI in a reply, written as tags in Markdown - figures, charts, steps, choices, forms, sliders. Read this before you answer when the answer has several numbers (money, statistics, before and after), a calculation the user may vary, options to choose from, a plan or a how-to with steps, or questions back to the user, when a sign-in, a password or a code is needed that only the user can give, and when the user asks for a small calculator or converter. Skip it for one fact, an explanation, a rewrite or code.
 ---
 
 # UI in a reply
@@ -49,6 +49,11 @@ The reader changes these; whatever uses the `name` follows:
 - `<Slider label name min max step value />` `<Input label name type value placeholder unit />` type: text, number, date, time. `<Choice label name options={["A", "B"]} value multiple />`
 - One question: `<Choice ask label="Which one?" options={["A", "B"]} />` at the end of the reply, with the question in `label`. A pick is the answer.
 - Several questions: controls inside `<Form title submit="Continue">`. It has its own button.
+
+Something only the user can do, such as a sign-in:
+
+- `<Terminal title="Sign in to GitHub" command="gh auth login" />` a terminal in your reply, in the same machine and folder as your own commands. The user presses Run and answers what the command asks; you are told how it ended, not what was typed. Say in one sentence what it will ask for, end the reply with the block, and check the result yourself afterwards. Never ask for a password, a token or a code in the chat. Run everything else yourself.
+- `command` is taken as it stands. Prefer a way that shows a code to enter on a web page over one that opens a browser on this machine: the user may sit at another one. If your home folder cannot be written, name another folder for the settings in the command.
 
 `format` and `unit` go on Stat, Chart and Slider. format: number, compact, percent for `a / b * 100` (12 is 12%), ratio for `a / b` (0.12 is 12%), or a currency such as usd. `unit` is any text: `unit="km"`. `show={condition}` goes on every block.
 
