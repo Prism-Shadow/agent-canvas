@@ -8,6 +8,7 @@ import { Blocks } from "./blocks.js";
 import { HostContext } from "./host.js";
 import type { Host, MarkdownProps } from "./host.js";
 import { Markdown } from "./markdown.js";
+import type { TerminalHost } from "./terminal-host.js";
 import { wordsOf } from "./words.js";
 
 export interface AgentCanvasProps {
@@ -35,6 +36,11 @@ export interface AgentCanvasProps {
   theme?: "light" | "dark" | "auto";
   /** Keeps what the reader entered, e.g. over a reload. One store for one reply. */
   store?: { load(): Values | undefined; save(values: Values): void };
+  /**
+   * Runs a command of the reader where the agent runs its own. One for one reply, like `store`.
+   * Without it a Terminal shows its command to copy.
+   */
+  terminal?: TerminalHost;
   /** Draws Markdown, around and inside blocks. Default: a small one of our own on `marked`. */
   markdown?: ComponentType<MarkdownProps>;
 }
@@ -50,6 +56,7 @@ export function AgentCanvas({
   lang: given,
   theme = "auto",
   store,
+  terminal,
   markdown = Markdown,
 }: AgentCanvasProps): ReactElement {
   const [changed, setChanged] = useState<Values>(() => store?.load() ?? NOTHING);
@@ -70,9 +77,26 @@ export function AgentCanvas({
   );
 
   const say = active && !streaming ? onSay : undefined;
+  const open = useCallback(
+    (href: string) => {
+      if (onLink !== undefined) onLink(href);
+      else window.open(href, "_blank", "noopener,noreferrer");
+    },
+    [onLink],
+  );
   const host = useMemo<Host>(
-    () => ({ lang, words: wordsOf(lang), streaming, say, change, Markdown: markdown }),
-    [lang, streaming, say, change, markdown],
+    () => ({
+      lang,
+      words: wordsOf(lang),
+      streaming,
+      say,
+      change,
+      changed,
+      terminal,
+      open,
+      Markdown: markdown,
+    }),
+    [lang, streaming, say, change, changed, terminal, open, markdown],
   );
 
   const openLink = (event: MouseEvent) => {

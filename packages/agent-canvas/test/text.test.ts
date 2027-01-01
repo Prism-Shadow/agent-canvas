@@ -232,7 +232,7 @@ describe("check", () => {
         "3 error Card: it is never closed; write </Card> where it ends",
         "5 warning Stat: the value of \`value\` has a bracket that is not closed",
         "5 warning Stat: \`colour\` has no effect; it takes label, value, from, better, note, format, unit, show",
-        "6 error -: there is no block <Metric>; there are Card, Row, Stat, Chart, Steps, Step, Callout, Details, Slider, Input, Choice, Form, State",
+        "6 error -: there is no block <Metric>; there are Card, Row, Stat, Chart, Steps, Step, Callout, Details, Slider, Input, Choice, Form, Terminal, State",
         "7 warning Chart: \`type\` has no effect; it takes kind, title, x, series, xLabel, format, unit, show",
         "8 warning Card: \`{rent +}\` is shown as text: it ends too early",
         "8 error -: in the text of a block, nothing is called \`missing\`; declare it with a control or <State missing={…} />, or put text in quotes",
