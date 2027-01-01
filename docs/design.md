@@ -277,6 +277,8 @@ Some steps only the reader can do: sign in, give a password, read a code from hi
 export interface TerminalHost {
   /** Where a command runs, as the reader should read it: "~/site on build-box". Shown as given. */
   place?: string;
+  /** What he should know before he runs one, such as that a sign-in will not last. Shown as given, until it is done. */
+  note?: string;
   /** Called only out of his own click or key, with exactly the text he sees. Rejects with an Error he can read. */
   start(
     command: string,
