@@ -103,6 +103,7 @@ it("runs a command in the app's terminal when the reader says so, and not before
   const run = { command: "gh auth login", write() {}, resize() {}, stop() {}, leave() {} };
   const terminal = {
     place: "~/site",
+    note: "The home folder is read-only.",
     start: vi.fn(async () => run),
     find: vi.fn(async () => null),
   };
@@ -110,6 +111,7 @@ it("runs a command in the app's terminal when the reader says so, and not before
   const page = show({ text, terminal });
   await act(async () => {});
   expect(page.textContent).toContain("~/site");
+  expect(page.textContent).toContain("The home folder is read-only.");
   expect(terminal.find).toHaveBeenCalledOnce();
   expect(terminal.start).not.toHaveBeenCalled();
   const button = [...page.querySelectorAll("button")].find((each) => each.textContent === "Run")!;

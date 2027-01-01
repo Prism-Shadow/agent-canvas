@@ -23,6 +23,7 @@ interface Arrival {
 /** The app's own terminal for a reply: a command runs there as one of the Agent's would. */
 export interface ReplyTerminal {
   place: string;
+  note?: string;
   start(
     command: string,
     at: { key: string; columns: number; rows: number },
@@ -74,6 +75,7 @@ function Markdown({ text, streaming }: MarkdownProps): ReactElement {
 /** The app names a run by its `key`, AgentCanvas by its block. */
 const terminalFor = (terminal: ReplyTerminal): TerminalHost => ({
   place: terminal.place,
+  ...(terminal.note === undefined ? {} : { note: terminal.note }),
   start: (command, { block, columns, rows }, on) =>
     terminal.start(command, { key: block, columns, rows }, on),
   find: (block, on) => terminal.find(block, on),
