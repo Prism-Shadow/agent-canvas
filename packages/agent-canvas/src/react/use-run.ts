@@ -195,7 +195,12 @@ export function useRun(
       for (const data of mine.waiting.splice(0)) screen.write(data);
       if (mine.over) return screen.close();
       mine.run?.resize(screen.columns, screen.rows);
-      if (mine.his === true) screen.focus();
+      if (mine.his !== true) return;
+      // The card grew below what he pressed: all of it if it fits, else the screen and its keys.
+      const box = element.current?.parentElement;
+      box?.closest("section")?.scrollIntoView({ block: "nearest" });
+      box?.scrollIntoView({ block: "nearest" });
+      screen.focus();
     });
     load.catch(() => {
       // A command that nobody sees does not go on.

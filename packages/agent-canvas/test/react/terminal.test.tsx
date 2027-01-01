@@ -9,6 +9,7 @@
  * - Without a host, and with one, he can copy the command; a start that fails says why.
  * - What the host wants him to know stands there before he runs it and after it failed, not while it
  *   runs or once it is done.
+ * - The screen he opened comes into view; one that is there again after a reload moves nothing.
  * - He sees the output and types into the command; Stop ends it; a run goes on when the card leaves.
  * - After a reload a running command is there again, and an ended one says how it ended, also when
  *   the host has forgotten it.
@@ -77,6 +78,8 @@ function machine() {
   return { started, typed, runs, runOf, host };
 }
 
+/** jsdom has no layout to scroll. */
+const scrolled = vi.fn();
 let root: Root;
 let page: HTMLElement;
 beforeEach(() => {
@@ -85,6 +88,8 @@ beforeEach(() => {
   page = document.createElement("div");
   document.body.append(page);
   root = createRoot(page);
+  Element.prototype.scrollIntoView = scrolled;
+  scrolled.mockClear();
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -226,6 +231,8 @@ describe("a running command", () => {
     const store = memory();
     await draw({ terminal: host, store });
     await click("Run");
+    expect(scrolled).toHaveBeenCalled();
+    scrolled.mockClear();
     act(() => root.unmount());
     expect(runs[0]!.left).toBe(true);
     expect(runs[0]!.stop).not.toHaveBeenCalled();
@@ -239,6 +246,7 @@ describe("a running command", () => {
     expect(screens.at(-1)!.text).toBe("Still waiting");
     expect(button("Stop")).toBeDefined();
     expect(started).toHaveLength(1);
+    expect(scrolled).not.toHaveBeenCalled();
   });
 });
 
