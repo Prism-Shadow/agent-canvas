@@ -1,6 +1,7 @@
 /** A reply as Markdown without tags: for a terminal, a chat app, copy, reading aloud, a preview. */
 import { formatFigure, splitUnit, UNKNOWN } from "./figure.js";
 import { toText as textOf } from "./evaluate.js";
+import { showHidden } from "./hidden.js";
 import { parse, type Tree } from "./parse.js";
 import { resolveTree } from "./resolve.js";
 import { langOf, Script } from "./script.js";
@@ -136,6 +137,14 @@ const oneLine = (text: string): string => text.replace(/\s+/g, " ").trim();
 const bold = (text: string | undefined): string =>
   text === undefined || text === "" ? "" : `**${text}**`;
 
+/** A code block that nothing in `text` can end. */
+export function code(text: string, language = ""): string {
+  if (text === "") return "";
+  const ticks = Math.max(2, ...(text.match(/`+/g) ?? []).map((run) => run.length)) + 1;
+  const fence = "`".repeat(ticks);
+  return `${fence}${language}\n${text}\n${fence}`;
+}
+
 const paragraphs = (...parts: readonly string[]): string =>
   parts.filter((part) => part !== "").join("\n\n");
 
@@ -231,6 +240,8 @@ class Writer {
       }
       case "choice":
         return this.choice(node, inForm);
+      case "terminal":
+        return paragraphs(bold(node.title), code(showHidden(node.command), "sh"));
     }
   }
 

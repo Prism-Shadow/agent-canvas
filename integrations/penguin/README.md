@@ -17,6 +17,8 @@ Start a conversation with the Agent and ask for something with numbers in it. To
 
 What a reader entered is kept in the browser for the last 100 replies.
 
+`<Terminal>` runs in the app's own terminal, `ReplyBodyProps.terminal`: where the Agent's commands run, with its folder, variables and sandbox. An app without it, a shared recording or a conversation with another Agent inside shows the command to copy.
+
 ## Build
 
 ```sh

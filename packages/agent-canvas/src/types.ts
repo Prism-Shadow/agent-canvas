@@ -159,6 +159,15 @@ export interface FormNode extends Base {
   children: Node[];
 }
 
+/** A command the reader runs himself, where the agent runs its own. */
+export interface TerminalNode extends Base {
+  type: "terminal";
+  /** What it is for. */
+  title?: string;
+  /** As written; it may have several lines, and characters that nobody sees. */
+  command: string;
+}
+
 /** What a renderer draws: every expression is worked out and every value is checked. */
 export type Node =
   | MarkdownNode
@@ -173,7 +182,8 @@ export type Node =
   | SliderNode
   | InputNode
   | ChoiceNode
-  | FormNode;
+  | FormNode
+  | TerminalNode;
 
 export interface TextOptions {
   /** BCP 47. The few words of our own exist in English and Chinese. Default "en". */

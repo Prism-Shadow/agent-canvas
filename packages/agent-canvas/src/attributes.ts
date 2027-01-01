@@ -7,6 +7,7 @@ import {
   quotedText,
   type Expression,
 } from "./expression.js";
+import { isVerbatim } from "./language.js";
 
 export type Attributes = ReadonlyMap<string, Expression>;
 
@@ -91,7 +92,10 @@ export function readTag(text: string, at: number, complete: boolean): Tag {
         say(at, `the text of \`${name}\` has no closing quote`);
         at += 1 + raw.length;
       } else at = end.at + 1;
-      attributes.set(name, quotedText(unescape(raw)));
+      const value: Expression = isVerbatim(name)
+        ? { op: "value", value: verbatim(raw, quote) }
+        : quotedText(unescape(raw));
+      attributes.set(name, value);
     } else if (text[at] === "{") {
       const end = braceEnd(text, at);
       if (end === null && !complete) return done(text.length, false, true);
@@ -148,11 +152,20 @@ const ENTITIES: ReadonlyMap<string, string> = new Map([
   ["nbsp", " "],
 ]);
 
+const ENTITY = /&([a-z]+|#39);/g;
+
 /** The few escapes a model writes in a quoted text, read as it meant them. */
 const unescape = (raw: string): string =>
   raw
     .replace(/\\(n|["'\\])/g, (_, char: string) => (char === "n" ? "\n" : char))
-    .replace(/&([a-z]+|#39);/g, (whole, name: string) => ENTITIES.get(name) ?? whole);
+    .replace(ENTITY, (whole, name: string) => ENTITIES.get(name) ?? whole);
+
+/** Only what had to be written otherwise to stand between these quotes. */
+const verbatim = (raw: string, quote: string): string =>
+  raw
+    .replaceAll(`\\${quote}`, quote)
+    .replace(ENTITY, (whole, name: string) => ENTITIES.get(name) ?? whole)
+    .replace(/\r\n?/g, "\n");
 
 export function clip(text: string): string {
   const line = text.trim().replace(/\s+/g, " ");

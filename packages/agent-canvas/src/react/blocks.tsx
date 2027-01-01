@@ -9,6 +9,7 @@ import { InSheet, useHost } from "./host.js";
 import { ArrowIcon, ChevronIcon, ToneIcon } from "./icons.js";
 import { CardFigures, figuresIn } from "./past.js";
 import { Sheet } from "./sheet.js";
+import { Terminal } from "./terminal.js";
 
 export function Blocks({ nodes }: { nodes: readonly Node[] }): ReactNode {
   return nodes.map((node) => <Block key={node.id} node={node} />);
@@ -100,6 +101,8 @@ function Block({ node }: { node: Node }): ReactNode {
           <Choice node={node} />
         </Sheet>
       );
+    case "terminal":
+      return <Terminal node={node} />;
     case "form":
       return (
         <Form node={node}>

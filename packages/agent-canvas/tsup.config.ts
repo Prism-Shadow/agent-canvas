@@ -15,17 +15,17 @@ export default defineConfig([
     entry: { index: "src/index.ts", react: "src/react/index.ts" },
     // Runs in Node and in browsers: nothing of either is resolved or injected.
     platform: "neutral",
-    external: ["react", "react/jsx-runtime", "marked"],
+    external: ["react", "react/jsx-runtime", "marked", /^@xterm\//],
     onSuccess: () => copyFile("src/style.css", "dist/style.css"),
   },
   {
     ...library,
-    // For a page without a build of its own: one file with everything in it, React included.
+    // For a page without a build of its own: React is in it. The terminal is a second file beside
+    // it, loaded with the first command.
     entry: { dom: "src/dom/index.tsx" },
     platform: "browser",
     noExternal: [/.*/],
     minify: true,
-    splitting: false,
     define: { "process.env.NODE_ENV": '"production"' },
   },
   {

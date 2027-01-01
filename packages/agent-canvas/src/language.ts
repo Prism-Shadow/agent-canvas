@@ -16,6 +16,7 @@ export const ATTRIBUTES = {
   Input: ["label", "name", "type", "value", "placeholder", "unit"],
   Choice: ["label", "name", "options", "value", "multiple", "ask"],
   Form: ["title", "submit"],
+  Terminal: ["title", "command"],
   State: [],
 } as const satisfies Record<string, readonly string[]>;
 
@@ -27,8 +28,19 @@ const NAMES: ReadonlySet<string> = new Set(BLOCK_NAMES);
 export const isBlockName = (name: string): name is BlockName => NAMES.has(name);
 
 /** Blocks that hold nothing: they end with their tag, whether or not its slash was written. */
-const EMPTY: ReadonlySet<string> = new Set(["Stat", "Chart", "Slider", "Input", "Choice", "State"]);
+const EMPTY: ReadonlySet<string> = new Set([
+  "Stat",
+  "Chart",
+  "Slider",
+  "Input",
+  "Choice",
+  "State",
+  "Terminal",
+]);
 export const holdsNothing = (name: string): boolean => EMPTY.has(name);
+
+/** A command has braces, dollars and backslashes of its own: its text is taken as it stands. */
+export const isVerbatim = (attribute: string): boolean => attribute === "command";
 
 /** The closest of `names` to a misspelt one, or undefined when none is close. */
 export function closest(name: string, names: readonly string[]): string | undefined {
