@@ -7,6 +7,8 @@
  * - What runs is exactly what the field shows, his own changes included. With characters that nobody
  *   sees it does not run until they are taken out.
  * - Without a host, and with one, he can copy the command; a start that fails says why.
+ * - What the host wants him to know stands there before he runs it and after it failed, not while it
+ *   runs or once it is done.
  * - He sees the output and types into the command; Stop ends it; a run goes on when the card leaves.
  * - After a reload a running command is there again, and an ended one says how it ended, also when
  *   the host has forgotten it.
@@ -168,6 +170,23 @@ describe("starting", () => {
     await click("Copy");
     expect(writeText).toHaveBeenCalledWith("gh auth login");
     vi.unstubAllGlobals();
+  });
+});
+
+describe("the host's note", () => {
+  const note = "A sign-in saved in the home folder will not last.";
+
+  it.each([
+    ["is there again when it failed", 1, true],
+    ["is gone when it is done", 0, false],
+  ])("is there before he runs it, and %s", async (_, code, after) => {
+    const { host, runs } = machine();
+    await draw({ terminal: { ...host, note } });
+    expect(page.textContent).toContain(note);
+    await click("Run");
+    expect(page.textContent).not.toContain(note);
+    act(() => runs[0]!.on.end({ reason: "exit", code }));
+    expect(page.textContent!.includes(note)).toBe(after);
   });
 });
 

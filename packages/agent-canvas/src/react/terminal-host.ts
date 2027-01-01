@@ -4,6 +4,8 @@
 export interface TerminalHost {
   /** Where a command runs, as the reader should read it: "~/site on build-box". Shown as given. */
   place?: string;
+  /** What he should know before he runs one, such as that a sign-in will not last. Shown as given. */
+  note?: string;
   /**
    * Called only out of the reader's own click or key, with exactly the text he sees. Rejects with an
    * Error whose message he can read.

@@ -185,6 +185,10 @@ const total = nights * price;
 
 <Terminal title="Sign in to Acme" command="acme login" />
 
+# Terminal with a note of the host
+
+<Terminal title="Sign in to Acme" command="acme login" />
+
 # Terminal, several lines
 
 <Terminal title="Set up the deploy key" command="ssh-keygen -t ed25519 -C deploy -f ~/.ssh/deploy

@@ -20,6 +20,10 @@ const states: State[] = source
 
 const lang = query.get("lang");
 const terminal = pretendShell();
+const noted = pretendShell(
+  undefined,
+  "The sandbox of this conversation keeps the home folder read-only. A sign-in saved there will not last.",
+);
 createRoot(document.querySelector("#app")!).render(
   states.map(({ title, text }) => (
     <section key={title} className={/narrow/.test(title) ? "state narrow" : "state"} id={title}>
@@ -29,7 +33,7 @@ createRoot(document.querySelector("#app")!).render(
         streaming={/arriving/.test(title)}
         active={!/answered/.test(title)}
         onSay={(said) => console.log(said)}
-        {...(!/only be read/.test(title) && { terminal })}
+        {...(!/only be read/.test(title) && { terminal: /note/.test(title) ? noted : terminal })}
         {...(lang !== null && { lang })}
       />
     </section>
