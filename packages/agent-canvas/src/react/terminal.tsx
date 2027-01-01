@@ -51,6 +51,9 @@ export function Terminal({ node }: { node: TerminalNode }): ReactElement {
   const free = ready && host !== undefined && (phase === "idle" || phase === "ended");
   const canRun = free && command.trim() !== "" && hidden.length === 0;
 
+  const isDone = end?.reason === "exit" && end.code === 0;
+  const warns = phase !== "looking" && !running && !isDone;
+
   const start = () => {
     if (!canRun) return;
     setOutput(null);
@@ -96,6 +99,12 @@ export function Terminal({ node }: { node: TerminalNode }): ReactElement {
           <button type="button" className="ac-link" onClick={() => setOwn(withoutHidden(command))}>
             {words.removeHidden}
           </button>
+        </div>
+      )}
+      {warns && host?.note !== undefined && host.note !== "" && (
+        <div className="ac-note">
+          <ToneIcon tone="warning" />
+          <span className="ac-quiet">{host.note}</span>
         </div>
       )}
       {run.problem !== undefined && (

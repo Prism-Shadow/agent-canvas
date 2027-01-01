@@ -649,6 +649,14 @@
   color: var(--_bad);
   font-size: 0.9333em;
 }
+.ac-note {
+  display: flex;
+  gap: 8px;
+}
+.ac-note > .ac-icon {
+  height: 1.4em;
+  color: var(--_warn);
+}
 .ac-terminal {
   overflow: hidden;
   border-radius: var(--_small-radius);

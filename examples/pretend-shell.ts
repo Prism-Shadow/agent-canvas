@@ -42,7 +42,7 @@ async function run(
   return 0;
 }
 
-export function pretendShell(place = "~/site on build-box"): TerminalHost {
+export function pretendShell(place = "~/site on build-box", note = ""): TerminalHost {
   /** What goes on, so that a card that comes back finds it. */
   const going = new Map<string, { command: string; printed: string; on: TerminalEvents }>();
   const typing = new Map<string, (data: string) => void>();
@@ -58,6 +58,7 @@ export function pretendShell(place = "~/site on build-box"): TerminalHost {
 
   return {
     place,
+    note,
     async start(command, { block, columns }, on) {
       if (going.has(block)) throw new Error("This command is running already.");
       const mine = { command, printed: "", on };
