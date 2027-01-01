@@ -1,6 +1,6 @@
 ---
 name: agent-canvas
-description: UI in a reply, written as tags in Markdown - figures, charts, steps, choices, forms, sliders. Read this before you answer when the answer has several numbers (money, statistics, before and after), a calculation the user may vary, options to choose from, a plan or a how-to with steps, or questions back to the user, when a sign-in, a password or a code is needed that only the user can give, and when the user asks for a small calculator or converter. Skip it for one fact, an explanation, a rewrite or code.
+description: UI in a reply, written as tags in Markdown - a terminal for a sign-in, figures, charts, steps, choices, forms, sliders. When a command turns out to need a sign-in, a password or a code that only the user has, always read this before you answer - with it he signs in right there in your reply and need not open a terminal of his own. Read it too before you answer when the answer has several numbers (money, statistics, before and after), a calculation the user may vary, options to choose from, a plan or a how-to with steps, or questions back to the user, and when the user asks for a small calculator or converter. Skip it for one fact, an explanation, a rewrite or code.
 ---
 
 # UI in a reply
